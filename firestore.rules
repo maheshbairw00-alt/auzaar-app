@@ -7,7 +7,6 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
     // क्या {owner} ने मुझे ब्लॉक किया है?
     function blockedBy(owner) {
       return exists(/databases/$(database)/documents/users/$(owner)/blocked/$(me()));
