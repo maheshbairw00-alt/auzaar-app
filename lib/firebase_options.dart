@@ -10,10 +10,11 @@ import 'package:firebase_core/firebase_core.dart';
 ///   projectId         = project_info.project_id
 class DefaultFirebaseOptions {
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'PASTE_API_KEY_HERE',
-    appId: 'PASTE_APP_ID_HERE',
-    messagingSenderId: 'PASTE_SENDER_ID_HERE',
-    projectId: 'PASTE_PROJECT_ID_HERE',
+    apiKey: 'AIzaSyCkAliI5Rv0FjAgys4EILXbGg3fhGHU0uM',
+    appId: '1:122737417838:android:e82fed42550e9c20b7107f',
+    messagingSenderId: '122737417838',
+    projectId: 'auzaar-fc9f6',
+    storageBucket: 'auzaar-fc9f6.firebasestorage.app',
   );
 
   static bool get isConfigured => !android.apiKey.startsWith('PASTE');
