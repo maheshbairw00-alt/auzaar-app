@@ -60,8 +60,8 @@ jobs:
           KEY_ALIAS: upload
         run: |
           set -o pipefail
-          flutter build apk --release --build-number=${{ github.run_number }} 2>&1 | tee build.log
-          flutter build appbundle --release --build-number=${{ github.run_number }}
+          flutter build apk --release --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }} 2>&1 | tee build.log
+          flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=APP_BUILD=${{ github.run_number }}
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/auzaar.apk
           cp build/app/outputs/bundle/release/app-release.aab out/auzaar-playstore.aab

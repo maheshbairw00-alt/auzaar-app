@@ -56,6 +56,7 @@ class AppUser {
   final bool available;
   final int ratingSum, ratingCount, followerCount, reportCount;
   final bool verified;
+  final bool banned; // एडमिन ने बैन किया – लॉगिन बंद, किसी को नहीं दिखता
   final List<String> hiddenFrom; // जिन्हें इसने ब्लॉक किया – उन्हें ये नहीं दिखेगा
   final DateTime? createdAt;
 
@@ -76,6 +77,7 @@ class AppUser {
     required this.followerCount,
     required this.reportCount,
     required this.verified,
+    this.banned = false,
     required this.hiddenFrom,
     this.createdAt,
   });
@@ -111,9 +113,58 @@ class AppUser {
       followerCount: _int(d['followerCount']),
       reportCount: _int(d['reportCount']),
       verified: d['verified'] == true,
+      banned: d['banned'] == true,
       hiddenFrom: _strList(d['hiddenFrom']),
       createdAt: _date(d['createdAt']),
     );
+  }
+}
+
+/// एडमिन की सेटिंग (Firestore: config/app) – सबके ऐप पर लागू
+class AppConfig {
+  final bool announcementOn;
+  final String announcement;
+  final int minBuild; // इससे पुराना ऐप → "नया वर्ज़न डालें"
+  final String updateMsg;
+  final String updateUrl;
+  final bool maintenance; // ऐप रोकना (एडमिन को छोड़कर)
+  final String maintenanceMsg;
+
+  const AppConfig({
+    this.announcementOn = false,
+    this.announcement = '',
+    this.minBuild = 0,
+    this.updateMsg = '',
+    this.updateUrl = '',
+    this.maintenance = false,
+    this.maintenanceMsg = '',
+  });
+
+  factory AppConfig.fromMap(Map<String, dynamic>? d) {
+    d ??= {};
+    return AppConfig(
+      announcementOn: d['announcementOn'] == true,
+      announcement: (d['announcement'] ?? '') as String,
+      minBuild: _int(d['minBuild']),
+      updateMsg: (d['updateMsg'] ?? '') as String,
+      updateUrl: (d['updateUrl'] ?? '') as String,
+      maintenance: d['maintenance'] == true,
+      maintenanceMsg: (d['maintenanceMsg'] ?? '') as String,
+    );
+  }
+}
+
+/// शिकायत – एडमिन के लिए पूरी जानकारी
+class AdminComplaint {
+  final String id, uid, name, phone, topic, text, image, status, reply;
+  final DateTime? at;
+  AdminComplaint(this.id, this.uid, this.name, this.phone, this.topic, this.text, this.image,
+      this.status, this.reply, this.at);
+  factory AdminComplaint.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data() ?? {};
+    String g(String k) => (d[k] ?? '').toString();
+    return AdminComplaint(doc.id, g('uid'), g('name'), g('phone'), g('topic'), g('text'),
+        g('image'), d['status'] == null ? 'open' : g('status'), g('reply'), _date(d['createdAt']));
   }
 }
 

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../data/categories.dart';
 import '../models/models.dart';
+import '../services/app_config.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
+import 'admin/admin_screen.dart';
 import 'help_screen.dart';
 import 'policy_screen.dart';
 import 'profile_form_screen.dart';
@@ -78,6 +80,12 @@ class MeTab extends StatelessWidget {
             if (me.isWorker) _row(Icons.photo_library_outlined, 'काम की फ़ोटो', () => push(WorkPhotosScreen(me: me))),
             _row(Icons.share_outlined, 'WhatsApp पर प्रोफ़ाइल शेयर करें', () => shareProfile(me), color: const Color(0xFF128C3E)),
             _row(Icons.block, 'ब्लॉक किए लोग', () => push(BlockedScreen(me: me))),
+            StreamBuilder<bool>(
+              stream: watchIsAdmin(),
+              builder: (context, a) => a.data == true
+                  ? _row(Icons.shield_outlined, '🛡️ एडमिन पैनल', () => push(AdminScreen(me: me)), color: kDark)
+                  : const SizedBox.shrink(),
+            ),
             _row(Icons.help_outline, 'मदद / शिकायत', () => push(HelpScreen(me: me)), color: kGreen),
             _row(Icons.policy_outlined, 'नियम और प्राइवेसी पॉलिसी', () => push(const PolicyScreen())),
             _row(Icons.info_outline, 'हमारे बारे में', () => push(const PolicyScreen(about: true))),

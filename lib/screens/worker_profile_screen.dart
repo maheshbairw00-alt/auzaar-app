@@ -37,7 +37,7 @@ class WorkerProfileScreen extends StatelessWidget {
                 return Scaffold(appBar: AppBar(), body: const Centered('लोड हो रहा है…', loading: true));
               }
               final u = snap.data;
-              if (u == null || u.hiddenFrom.contains(Db.i.uid)) {
+              if (u == null || u.hiddenFrom.contains(Db.i.uid) || (u.banned && !isSelf)) {
                 return Scaffold(appBar: AppBar(), body: const Centered('ये प्रोफ़ाइल उपलब्ध नहीं है'));
               }
               if (iBlocked) return _BlockedView(user: u);

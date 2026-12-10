@@ -91,10 +91,27 @@ class Db {
         'createdAt': FieldValue.serverTimestamp(),
       });
     }
+    // प्रोफ़ाइल फ़ोटो बदली? → एडमिन की "फ़ोटो जाँच" लिस्ट में डालो
+    var photoChanged = photo.isNotEmpty;
+    if (!isNew && photo.isNotEmpty) {
+      try {
+        final old = await userRef(uid).get();
+        photoChanged = (old.data()?['photo'] ?? '') != photo;
+      } catch (_) {}
+    }
     final batch = _fs.batch();
     batch.set(userRef(uid), data, SetOptions(merge: true));
     batch.set(userRef(uid).collection('private').doc('contact'),
         {'phone': myPhone}, SetOptions(merge: true));
+    if (photoChanged) {
+      batch.set(_fs.collection('photoQueue').doc(), {
+        'uid': uid,
+        'name': name.trim(),
+        'photoId': 'avatar',
+        'data': photo,
+        'at': FieldValue.serverTimestamp(),
+      });
+    }
     await batch.commit();
   }
 
@@ -123,7 +140,7 @@ class Db {
 
     final list = seen.values
         .where((u) =>
-            u.uid != uid && !u.hiddenFrom.contains(uid) && !u.underReview)
+            u.uid != uid && !u.hiddenFrom.contains(uid) && !u.underReview && !u.banned)
         .toList();
     int score(AppUser u) =>
         (u.address.villageId == me.address.villageId ? 8 : 0) +
@@ -246,7 +263,7 @@ class Db {
     }
     final order = {for (var i = 0; i < ids.length; i++) ids[i]: i};
     out.sort((a, b) => (order[a.uid] ?? 0).compareTo(order[b.uid] ?? 0));
-    return out.where((u) => !u.hiddenFrom.contains(uid)).toList();
+    return out.where((u) => !u.hiddenFrom.contains(uid) && !u.banned).toList();
   }
 
   // ───────────── फ़ीड (मेरे लोग) ─────────────
@@ -302,8 +319,16 @@ class Db {
   Future<void> addPhotos(AppUser me, List<String> data) async {
     final batch = _fs.batch();
     for (final p in data) {
-      batch.set(userRef(uid).collection('photos').doc(),
-          {'data': p, 'at': FieldValue.serverTimestamp()});
+      final ref = userRef(uid).collection('photos').doc();
+      batch.set(ref, {'data': p, 'at': FieldValue.serverTimestamp()});
+      // एडमिन की "फ़ोटो जाँच" लिस्ट
+      batch.set(_fs.collection('photoQueue').doc(), {
+        'uid': uid,
+        'name': me.name,
+        'photoId': ref.id,
+        'data': p,
+        'at': FieldValue.serverTimestamp(),
+      });
     }
     await batch.commit();
     await _activity(me, 'photos', 'ने काम की नई फ़ोटो डालीं',
@@ -326,7 +351,7 @@ class Db {
     // जिन्होंने मुझे ब्लॉक किया उनके काम मत दिखाओ
     final owners = list.map((j) => j.ownerUid).toSet().toList();
     for (final u in await usersByIdsRaw(owners)) {
-      if (u.hiddenFrom.contains(uid)) blockedMe.add(u.uid);
+      if (u.hiddenFrom.contains(uid) || u.banned) blockedMe.add(u.uid);
     }
     final res = list.where((j) => !blockedMe.contains(j.ownerUid)).toList();
     int score(JobPost j) =>

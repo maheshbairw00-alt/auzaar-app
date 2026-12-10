@@ -16,7 +16,7 @@ class Section {
   const Section(this.id, this.emoji, this.name, this.items);
 }
 
-const sections = <Section>[
+const _baseSections = <Section>[
   Section('ghar', '🏠', 'घर-निर्माण', [
     Category('rajmistri', '🧱', 'राजमिस्त्री', ['mistri', 'मिस्त्री', 'मकान', 'चिनाई']),
     Category('majdoor', '💪', 'मज़दूर', ['मजदूर', 'labour', 'लेबर', 'बेलदार']),
@@ -80,13 +80,43 @@ const sections = <Section>[
   ]),
 ];
 
+/// एडमिन पैनल से जोड़ी गई नई श्रेणियाँ (Firestore: config/categories)
+/// – बिना नया APK बनाए। हर एक का section, ऊपर वाले 6 में से कोई एक।
+class ExtraCategory {
+  final Category cat;
+  final String sectionId;
+  const ExtraCategory(this.cat, this.sectionId);
+}
+
+List<ExtraCategory> extraCategories = [];
+
+/// सारे सेक्शन – पहले से बने + एडमिन वाले जोड़कर
+List<Section> get sections => [
+      for (final s in _baseSections)
+        Section(s.id, s.emoji, s.name, [
+          // "अन्य" हमेशा सबसे आख़िर में रहे
+          ...s.items.where((c) => c.id != 'other'),
+          for (final e in extraCategories)
+            if (e.sectionId == s.id) e.cat,
+          ...s.items.where((c) => c.id == 'other'),
+        ]),
+    ];
+
+List<Section> get baseSections => _baseSections;
+
 final Map<String, Category> _byId = {
-  for (final s in sections)
+  for (final s in _baseSections)
     for (final c in s.items) c.id: c,
 };
 
-Category categoryById(String id) =>
-    _byId[id] ?? const Category('other', '➕', 'अन्य');
+Category categoryById(String id) {
+  final c = _byId[id];
+  if (c != null) return c;
+  for (final e in extraCategories) {
+    if (e.cat.id == id) return e.cat;
+  }
+  return const Category('other', '➕', 'अन्य');
+}
 
 List<Category> get allCategories => [for (final s in sections) ...s.items];
 
