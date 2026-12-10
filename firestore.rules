@@ -1,0 +1,144 @@
+rules_version = '2';
+
+// औज़ार – Firestore सुरक्षा नियम
+// Firebase Console → Firestore Database → Rules में पूरा कॉपी-पेस्ट करें → Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    // क्या {owner} ने मुझे ब्लॉक किया है?
+    function blockedBy(owner) {
+      return exists(/databases/$(database)/documents/users/$(owner)/blocked/$(me()));
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function protectedKeys() {
+      return ['ratingSum', 'ratingCount', 'followerCount', 'reportCount', 'verified'];
+    }
+
+    match /users/{uid} {
+      // ब्लॉक किया हुआ आदमी प्रोफ़ाइल नहीं खोल सकता
+      allow get: if signedIn()
+        && (me() == uid || resource == null || !(me() in resource.data.get('hiddenFrom', [])));
+      allow list: if signedIn();
+
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.ratingSum == 0
+        && request.resource.data.ratingCount == 0
+        && request.resource.data.followerCount == 0
+        && request.resource.data.reportCount == 0
+        && request.resource.data.verified == false;
+
+      allow update: if signedIn() && (
+        // अपनी प्रोफ़ाइल – पर गिनती और verified खुद नहीं बदल सकते
+        (me() == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedKeys()))
+        // फ़ॉलो / अनफ़ॉलो: सिर्फ़ ±1
+        || (me() != uid && !blockedBy(uid)
+          && changedOnly(['followerCount'])
+          && (request.resource.data.followerCount - resource.data.followerCount) in [1, -1])
+        // रिपोर्ट: एक आदमी की एक ही गिनती
+        || (me() != uid
+          && changedOnly(['reportCount'])
+          && request.resource.data.reportCount == resource.data.reportCount + 1
+          && !exists(/databases/$(database)/documents/users/$(uid)/reportedBy/$(me()))
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/reportedBy/$(me())))
+        // रेटिंग: सिर्फ़ वही जिसने ऐप से संपर्क किया हो
+        || (me() != uid && !blockedBy(uid)
+          && changedOnly(['ratingSum', 'ratingCount'])
+          && (request.resource.data.ratingCount - resource.data.ratingCount) in [0, 1]
+          && exists(/databases/$(database)/documents/users/$(uid)/callers/$(me()))
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/reviews/$(me())))
+      );
+
+      allow delete: if signedIn() && me() == uid;
+
+      // फ़ोन नंबर – ब्लॉक किए लोग नहीं पढ़ सकते
+      match /private/{doc} {
+        allow read: if signedIn() && (me() == uid || !blockedBy(uid));
+        allow write: if signedIn() && me() == uid;
+      }
+
+      match /blocked/{other} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+
+      match /following/{other} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+
+      // किसने संपर्क किया (रेटिंग की इजाज़त के लिए)
+      match /callers/{caller} {
+        allow read: if signedIn() && (me() == uid || me() == caller);
+        allow create, update: if signedIn() && me() == caller && me() != uid && !blockedBy(uid);
+        allow delete: if signedIn() && me() == uid;
+      }
+
+      match /reviews/{reviewer} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && me() == reviewer && me() != uid && !blockedBy(uid)
+          && exists(/databases/$(database)/documents/users/$(uid)/callers/$(me()))
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && request.resource.data.text is string && request.resource.data.text.size() <= 300;
+        allow delete: if signedIn() && me() == uid;
+      }
+
+      match /photos/{photo} {
+        allow read: if signedIn();
+        allow create: if signedIn() && me() == uid
+          && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+        allow delete: if signedIn() && me() == uid;
+      }
+
+      match /reportedBy/{reporter} {
+        allow read: if signedIn() && (me() == reporter || me() == uid);
+        allow create: if signedIn() && me() == reporter && me() != uid;
+        allow delete: if signedIn() && me() == uid;
+      }
+    }
+
+    match /jobs/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == me()
+        && request.resource.data.status == 'open';
+      allow update: if signedIn() && resource.data.ownerUid == me()
+        && request.resource.data.ownerUid == me();
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+    }
+
+    match /activities/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // रिपोर्ट सिर्फ़ आप (एडमिन) Firebase Console में देखेंगे
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.byUid == me();
+      allow update: if signedIn() && resource.data.byUid == me() && request.resource.data.byUid == me();
+    }
+
+    // शिकायतें: हर कोई सिर्फ़ अपनी देख सकता है। जवाब आप Console से देंगे (status/reply)
+    match /complaints/{id} {
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && request.resource.data.status == 'open' && request.resource.data.reply == '';
+      allow read: if signedIn() && resource.data.uid == me();
+    }
+
+    match /tehsils/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40;
+    }
+
+    match /villages/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+name: auzaar
+description: "औज़ार – हर काम का औज़ार। गाँव के कारीगर, मज़दूर और ठेकेदार खोजें।"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: any
+  firebase_auth: any
+  cloud_firestore: any
+  image_picker: any
+  url_launcher: any
+
+flutter:
+  uses-material-design: true
