@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -48,16 +48,33 @@ jobs:
 
       - run: flutter pub get
 
+      - name: कोड जाँचो (analyze)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1 || true
+
       - name: APK और AAB बनाओ
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: upload
         run: |
-          flutter build apk --release --build-number=${{ github.run_number }}
+          set -o pipefail
+          flutter build apk --release --build-number=${{ github.run_number }} 2>&1 | tee build.log
           flutter build appbundle --release --build-number=${{ github.run_number }}
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/auzaar.apk
           cp build/app/outputs/bundle/release/app-release.aab out/auzaar-playstore.aab
+
+      - name: फ़ेल हुआ तो एरर build-logs ब्रांच में सेव करो
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs
+          cp analyze.txt /tmp/logs/ 2>/dev/null || true
+          tail -n 400 build.log > /tmp/logs/build.txt 2>/dev/null || true
+          cd /tmp/logs
+          git init -q -b build-logs
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          echo "run ${{ github.run_number }}" > run.txt
+          git add -A; git commit -qm "logs ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-logs
 
       - uses: actions/upload-artifact@v4
         with:
