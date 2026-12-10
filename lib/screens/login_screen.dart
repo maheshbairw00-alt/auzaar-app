@@ -82,12 +82,9 @@ class _LoginScreenState extends State<LoginScreen> {
         child: ListView(padding: const EdgeInsets.all(24), children: [
           const SizedBox(height: 30),
           Center(
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(color: kGreen, borderRadius: BorderRadius.circular(28)),
-              alignment: Alignment.center,
-              child: const Text('🔨', style: TextStyle(fontSize: 48)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset('assets/logo.png', width: 96, height: 96),
             ),
           ),
           const SizedBox(height: 14),

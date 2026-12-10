@@ -21,7 +21,7 @@ class PolicyScreen extends StatelessWidget {
   static Widget _p(String t) => Text(t, style: const TextStyle(fontSize: 15, height: 1.6));
 
   static final _about = <Widget>[
-    const Center(child: Text('🔨', style: TextStyle(fontSize: 60))),
+    Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/logo.png', width: 80, height: 80))),
     const Center(child: Text('औज़ार', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: kDark))),
     const Center(child: Text('हर काम का औज़ार')),
     _h('ये ऐप क्या करता है?'),
