@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/places/
 
 # ऐप का आइकन (लोगो 7 – हेलमेट वाला कारीगर)
 flutter_launcher_icons:

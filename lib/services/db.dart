@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/models.dart';
+import 'places_data.dart';
 
 /// Firestore का सारा काम एक जगह।
 ///
@@ -505,16 +506,34 @@ class Db {
       .replaceAll(RegExp(r'\s+'), '_')
       .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}_]', unicode: true), '');
 
+  /// सरकारी लिस्ट (ऐप के अंदर) + लोगों की जोड़ी हुई (Firestore)
   Future<List<Place>> tehsils(String districtId) async {
-    final q = await _fs.collection('tehsils').where('districtId', isEqualTo: districtId).get();
-    final l = q.docs.map((d) => Place(d.id, (d.data()['name'] ?? '') as String)).toList();
-    l.sort((a, b) => a.name.compareTo(b.name));
-    return l;
+    final base = await PlacesData.i.tehsils(districtId);
+    final extra = <Place>[];
+    try {
+      final q = await _fs.collection('tehsils').where('districtId', isEqualTo: districtId).get();
+      extra.addAll(q.docs.map((d) => Place(d.id, (d.data()['name'] ?? '') as String)));
+    } catch (_) {
+      if (base.isEmpty) rethrow;
+    }
+    return _merge(base, extra);
   }
 
   Future<List<Place>> villages(String tehsilId) async {
-    final q = await _fs.collection('villages').where('tehsilId', isEqualTo: tehsilId).get();
-    final l = q.docs.map((d) => Place(d.id, (d.data()['name'] ?? '') as String)).toList();
+    final base = await PlacesData.i.villages(tehsilId);
+    final extra = <Place>[];
+    try {
+      final q = await _fs.collection('villages').where('tehsilId', isEqualTo: tehsilId).get();
+      extra.addAll(q.docs.map((d) => Place(d.id, (d.data()['name'] ?? '') as String)));
+    } catch (_) {
+      if (base.isEmpty) rethrow;
+    }
+    return _merge(base, extra);
+  }
+
+  static List<Place> _merge(List<Place> base, List<Place> extra) {
+    final seen = {for (final p in base) p.name.trim()};
+    final l = [...base, for (final p in extra) if (p.name.trim().isNotEmpty && seen.add(p.name.trim())) p];
     l.sort((a, b) => a.name.compareTo(b.name));
     return l;
   }

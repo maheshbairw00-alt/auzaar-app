@@ -268,5 +268,6 @@ class Complaint {
 
 class Place {
   final String id, name;
-  const Place(this.id, this.name);
+  final String alt; // अंग्रेज़ी नाम (खोज के लिए)
+  const Place(this.id, this.name, {this.alt = ''});
 }

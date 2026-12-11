@@ -191,9 +191,15 @@ class _PlaceSheetState extends State<_PlaceSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final ql = q.toLowerCase();
     final list = (all ?? [])
-        .where((p) => q.isEmpty || p.name.contains(q) || p.id.contains(q.toLowerCase()))
+        .where((p) => q.isEmpty || p.name.contains(q) || p.alt.toLowerCase().contains(ql))
         .toList();
+    // जो नाम से शुरू हों, वो ऊपर
+    if (q.isNotEmpty) {
+      int r(Place p) => (p.name.startsWith(q) || p.alt.toLowerCase().startsWith(ql)) ? 0 : 1;
+      list.sort((a, b) => r(a) - r(b));
+    }
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(
@@ -212,7 +218,7 @@ class _PlaceSheetState extends State<_PlaceSheet> {
             child: TextField(
               autofocus: false,
               onChanged: (v) => setState(() => q = v.trim()),
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'खोजें…'),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'नाम लिखकर खोजें (हिंदी या English)'),
             ),
           ),
           Expanded(
@@ -220,18 +226,23 @@ class _PlaceSheetState extends State<_PlaceSheet> {
                 ? Centered(error!)
                 : all == null
                     ? const Centered('लोड हो रहा है…', loading: true)
-                    : ListView(children: [
-                        if (list.isEmpty)
-                          const Padding(
+                    : list.isEmpty
+                        ? const Padding(
                             padding: EdgeInsets.all(20),
-                            child: Text('कुछ नहीं मिला', textAlign: TextAlign.center),
+                            child: Text('कुछ नहीं मिला – नीचे से जोड़ सकते हैं', textAlign: TextAlign.center),
+                          )
+                        : ListView.builder(
+                            itemCount: list.length,
+                            itemBuilder: (context, k) {
+                              final p = list[k];
+                              final showAlt = p.alt.isNotEmpty && p.alt != p.name;
+                              return ListTile(
+                                title: Text(p.name, style: const TextStyle(fontSize: 17)),
+                                subtitle: showAlt ? Text(p.alt, style: const TextStyle(color: Colors.black45)) : null,
+                                onTap: () => Navigator.pop(context, p),
+                              );
+                            },
                           ),
-                        for (final p in list)
-                          ListTile(
-                            title: Text(p.name, style: const TextStyle(fontSize: 17)),
-                            onTap: () => Navigator.pop(context, p),
-                          ),
-                      ]),
           ),
           if (widget.addLabel != null)
             SafeArea(

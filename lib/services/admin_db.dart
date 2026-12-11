@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../data/categories.dart';
 import '../data/districts.dart';
 import '../models/models.dart';
+import 'db.dart';
 
 /// एडमिन पैनल का सारा Firestore काम।
 /// असली सुरक्षा firestore.rules में है (isAdmin / isOwner) – ये सिर्फ़ बटन हैं।
@@ -276,10 +277,9 @@ class AdminDb {
 
   /// एक ज़िले की तहसीलें – हर एक में कितने लोग
   Future<List<MapEntry<String, int>>> tehsilCounts(String districtId) async {
-    final q = await _fs.collection('tehsils').where('districtId', isEqualTo: districtId).get();
-    final l = await Future.wait(q.docs.map((d) async => MapEntry(
-        (d.data()['name'] ?? '') as String,
-        await _count(_users.where('tehsilId', isEqualTo: d.id)))));
+    final ts = await Db.i.tehsils(districtId);
+    final l = await Future.wait(
+        ts.map((t) async => MapEntry(t.name, await _count(_users.where('tehsilId', isEqualTo: t.id)))));
     l.sort((a, b) => b.value.compareTo(a.value));
     return l;
   }
