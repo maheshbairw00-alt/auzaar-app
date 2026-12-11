@@ -26,7 +26,8 @@ jobs:
         timeout-minutes: 240
         run: |
           pip install 'pip<24.1' 2>&1 | tail -1
-          pip install ai4bharat-transliteration 2>&1 | tail -5 | tee out/pip.txt
+          pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+          pip install ai4bharat-transliteration 'torch==2.5.1' 'numpy<2' --extra-index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -3 | tee out/pip.txt
           python tools/translit.py 2>&1 | tee out/translit_log.txt
       - if: always()
         run: |
