@@ -4,7 +4,7 @@ name: गाँव की लिस्ट लाओ
 on:
   push:
     branches: [main]
-    paths: ['tools/fetch_lgd.py', '.github/workflows/places.yml']
+    paths: ['tools/fetch_lgd.py', 'tools/translit.py', '.github/workflows/places.yml']
   workflow_dispatch:
 
 permissions:
@@ -19,6 +19,15 @@ jobs:
       - run: |
           mkdir -p out
           python tools/fetch_lgd.py 2>&1 | tee out/log.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: हिंदी में बदलो (AI4Bharat)
+        timeout-minutes: 240
+        run: |
+          pip install 'pip<24.1' 2>&1 | tail -1
+          pip install ai4bharat-transliteration 2>&1 | tail -5 | tee out/pip.txt
+          python tools/translit.py 2>&1 | tee out/translit_log.txt
       - if: always()
         run: |
           mkdir -p out; cp -r out /tmp/pd
