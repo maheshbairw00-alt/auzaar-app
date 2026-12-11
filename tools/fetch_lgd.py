@@ -25,8 +25,28 @@ def urls(obj):
         for v in obj:
             yield from urls(v)
 
+def find(obj, key):
+    if isinstance(obj, dict):
+        if key in obj and isinstance(obj[key], dict):
+            return obj[key]
+        for v in obj.values():
+            r = find(v, key)
+            if r is not None:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = find(v, key)
+            if r is not None:
+                return r
+    return None
+
+print('TOP', list(meta.keys())[:30])
 for name in ['districts', 'subdistricts', 'villages']:
-    entry = meta[name]
+    entry = find(meta, name)
+    if entry is None:
+        print('NOT FOUND', name, json.dumps(meta)[:3000])
+        sys.exit(1)
+    print('ENTRY', name, json.dumps(entry)[:600])
     u = next(urls(entry), None)
     if not u:
         print('META', name, json.dumps(entry)[:2000])
