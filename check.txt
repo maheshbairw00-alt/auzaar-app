@@ -1,0 +1,300 @@
+Badodiya | बडोदिया | बड़ोदिया
+Ayani | Arniya | अयानी
+Peepa Kheri | पीपाखेड़ी | पीपा खेरी
+Pama Kheri | पामाखेड़ी | पामा खेरी
+Kushalipuramajrakhatikhera | कुशालीपुरामजराखातीखेडा | कुशलीपुरमजराखतीखेरा
+Saloniya | Saloniya | सलोनिया
+Kathon | काठोन | कथों
+Kishanpurajagir | किशनपुराजागीर | किशनपुरजागीर
+Jangliyaheri | जांगलियाहेडी | जंगलियाहेरी
+Baroo Kheri | बारू खेडी | बरू खेरी
+Mandlya Heri | मंडलया हेरी | मांडल्या हेरी
+Samriya | सामरिया | समरिया
+Charchariya Urf Kashipura | चरचडिया उर्फ काशीपुरा | चरचरिया उर्फ काशीपुरा
+Barkhera | बरखेडा | बरखेरा
+Garda | गरडा | गर्दा
+Karariya | कराड़िया | कररिया
+Nandgaowari | नन्दगावडी | नंदगौवारी
+Sindhaniya | सीन्धन्या | सिंधनिया
+Kharjurna Khurd | खजूरना खुर्द | खर्जुरना खुर्द
+Bhainsra | भैंसडा | भैंसरा
+Richhanda | रीछन्‍दा | रिछंदा
+Kherli Nahariya | खेड़ली नाहरिया | खेरली नहरिया
+Seendhni Jagir | सिंधनी जागीर | सींधनी जागीर
+Karadiya Gulji | कराडिया गुलजी | करड़िया गुलजी
+Gordi Jagir | गोरड़ी जागीर | गोर्डी जागीर
+Gordhanpura Urf Banjh Amli | गोरधनपुरा उर्फ बाँझ आमली | गोरधनपुरा उर्फ बांझ अमली
+Hariya Nagar | हरिया नगर | हरिया नागर
+Uchawad | उचावद | उचावड़
+Bhawtipura | भावतीपुरा | भवतीपुरा
+Beel Khera Dang | बीलखेड़ा डांग | बील खेरा डांग
+Bajarkha | बजरखा | बाजारखा
+Basai | बसई | बसाई
+Palla Kerai | पल्लाखेड़ी | पल्ला केरई
+Augad | औगाड़ | औगड़
+Mundiyar | मुंडियर | मुंडियार
+Dhansoori | धनसुरी | धनसूरी
+Narayan Khera | नारायण खेडा | नारायण खेरा
+Rampur Upreti | रामपुरउपरेटी | रामपुर उप्रेती
+Bhatkheri Urf Faridpur | भाटखेडी उर्फ फरीदपुर | भटखेरी उर्फ फरीदपुर
+Dheemarpura Urf Gafoorpura | ढीमरपुरा उर्फ गफूरपुरा | धीमरपुरा उर्फ गफूरपुरा
+Peepal Kheri Kulinjra | पीपलखेडी कुलिंजरा | पीपल खेरी कुलिंजरा
+Gundlai | गुन्दलाई | गुंडलाई
+Bherupura | भेरुपुरा | भेरूपुरा
+Harnawda Sahji | हरनावदा शाहजी | हरनावड़ा सहजी
+Kumbha Kheri | कुंभाखेडी | कुंभा खेरी
+Sehjanpur | सहजनपुर | सेहजनपुर
+Golkheri | गोलखेडी | गोलखेरी
+Vasni Kalan | वासनी कलां | वासनी कलान
+Bansliya | बांसलिया | बंसलिया
+Asoliyo Ki Mandri | आसोलियो की मांदडी | असोलियो की मंद्री
+Vari | वाडी | वारी
+Babriya Khera | बाबरिया खेड़ा | बबरिया खेरा
+Raon Ka Sayra | रावों का सायरा | राओं का सायरा
+Rao Madra | राव मादडा | राओ मद्रा
+Vijaybavri | विजयबावड़ी | विजयबावरी
+Losing | लोसिंग | लोजिंग
+Dholi Magari | धोली मगरी | ढोली मगारी
+Vada | वाडा | वादा
+Sameta | समेता | समेटा
+Dhamdhar | धामधर | धामधार
+Khegro Ki Bhagal | खेगरों की भागल | खेगरो की भागल
+Mota Deora | मोटा देवरा | मोटा देओरा
+Lakarwas | लकडवास | लकरवास
+Panwari | पनवाडी | पंवारी
+Matoon | मटून | मतून
+Kharbariya | खरबडिया | खरबरिया
+Kamlod Ka Doongar | कमलोद डूंगर | कमलोद का डूंगर
+Teela Khera | टीलाखेडा | टीला खेरा
+Dhonimata | धुणीमाता | धोनीमाता
+Dagiyon Ki Pancholi | डांगियों की पंचोली | दागियों की पंचोली
+Bhoeyon Ki Pancholi | भोईयों की पंचोली | भोएयों की पंचोली
+Dedkiya | डेडकिया | देड़किया
+Aambua | आम्‍बुआ | आंबुआ
+Umarda | उमरडा | उमरदा
+Kalarwas | कालारवास | कलरवास
+Gukhar Magri | गुखर मगरी | गुखार मगरी
+Phanda | फांदा | फंडा
+Dhol Ki Pati | धोल की पाटी | ढोल की पाटी
+Teetardi | तीतरडी | तीतरदी
+Jagee Talab | जोगीतालाब | जगी तलब
+Gourela | गोरला | गौरेला
+Busra | बुझडा | बुसरा
+Lamba Dhawada | लाम्‍बाधावडा | लम्बा धावड़ा
+Dodawali | डोडावली | डोडावाली
+Surana | सुराणा | सुराना
+Borao Ka Khera | बोराव का खेडा | बोराओ का खेरा
+Madri | मादडी | मद्री
+Naya Gurha | नयागुडा | नया गुरहा
+Borikua | बेरीकुआ | बोरिकुआ
+Jabla | जाबला | जबला
+Kodiyat Khet | कोडियात खेत | कोडियत खेत
+Dakan Kotra | डाकन कोटडा | दकन कोटरा
+Kurabad | कुराबड | कुराबाद
+Vajani Rodi | वाजानी रोडी | वजनी रोडी
+Vallabh | वल्‍लभ | वल्लभ
+Renthpuriya | रेटपुरीया | रेंठपुरिया
+Juni Baravali | जूनी बड़ावली | जूनी बारावली
+Chitoriya | chitoriya | चितोरिया
+Undawella | undakheda | अंडावेला
+Kanpuriya | Kanpuriya | कानपुरिया
+Kalyanpura Khurd | Kalyanpura Khurd | कल्याणपुरा खुर्द
+Lalanabas Utrada | ललानाबास उतरादा | लालनाबास उतराडा
+Lalanabas Sheopura | ललानाबास श्‍याेपुरा | लालनाबास शियोपुरा
+Lalanabas Nathwaniya | ललानाबास नथवानिया | लालनाबास नाथवानिया
+Lalanabas Jetasari | ललानाबास जैतासरी | लालनाबास जेतासरी
+Kawani | कावनी | कवानी
+Ranisar | राणीसर | रानीसर
+Ramra | रामडा | रामरा
+Sherpura | sherpura | शेरपुरा
+Chak Surajpura | Chak Surajpura | चक सूरजपुरा
+Bhadwan | भादवा | भदवान
+Bhaderan | भाडेरां | भदेरन
+Sinjguru | SINJGURU | सिंजगुरु
+Nokha Gaon | NOKHA GAON | नोखा गांव
+Budhro Ki Dhani | BUDHRO KI DHANI | बुधरो की धनी
+Rora | RORA | रोरा
+Shri Jasnathnagar | Shri jasnathnagar | श्री जसनाथनगर
+Moondar | MOONDAR | मूंदर
+Lalawali Urf Gabna | लालावाली उर्फ गबना | लालावली उर्फ गबना
+Bhansar | bhansar | भंसार
+Kankrala | कंकराला | कांकराला
+Kirsali Brahamanan | किरसाली ब्राह्मणान | किरसाली ब्राहमणन
+Chalkoi Kheechran | चलकोई खिचड़ान | चलकोई खीचरन
+Dhana Patta Satyun | ढाणा पट्टा सात्‍यूं | धना पट्टा सत्युन
+Satyun | सात्‍यूं | सत्युन
+Nyangal Chhoti | न्‍यांगल छोटी | न्यांगल छोटी
+Nyangal Bari | न्‍यांगल बड़ी | न्यांगल बारी
+Bas Kajan | बास काजण | बस कजन
+Jodhbas | जोधाबास | जोधबास
+Mithi | मिठी | मिथी
+Bhathod | भठाेड़ | भाथोड़
+Ludi Jhabar | लूदी झाबर | लुडी झबर
+Kheri | खेड़ी | खेरी
+Bhinyasar | भींयासर | भिन्यासर
+Rekh Khojer Patta Geedhasar | रेख खोजेर पट्टा गीद्धासर | रेख खोजेर पट्टा गीधासर
+Aspalsar Ghurkera | आसपालसर घुरकेरा | अस्पलसर घुरकेरा
+Sugharwas | सुघड़वास | सुघरवास
+Phogabas Bhogan | फोगाबास भोगान | फोगाबास भोगन
+Phoga Bas Jalpan Sharki | फाेगां बास जालपान शर्की | फोगा बस जलपन शारकी
+Phoga Bas Jalpan Garbi | फोगां बास जालपान गर्बी | फोगा बस जलपन गरबी
+Phogabas Malwan | फोगाबास मलवान | फोगाबास मालवान
+Phoga Bas Dhani Charnan | फोगां बास ढ़ाणी चारणान | फोगा बस धनी चरणन
+Bhojoosar Upadhiyan | भोजुसर उपाधियान | भोजूसर उपाधियां
+Churu | चूरू | चुरू
+Basi Agooni | बासी अगुणी | बसी अगूनी
+Chauhanon Ki Dhani | Chauhanon Ki Dhani | चौहानों की धनी
+Ghoriwara Khurd | घोड़ीवाला खुर्द | घोरीवारा खुर्द
+Ghoriwara Kalan | घोडीवारा कलां | घोरीवारा कलान
+Kanaka Ki Dhani | Kanaka Ki Dhani | कनाका की धनी
+Phoolerao Nagar | फूलेराव नगर | फूलेराव नागर
+Dudiyon Ka Bas | डूडियों का बास | दूदियों का बस
+Dhayalon Ka Bas | धायलों का बास | धयालों का बस
+Kheswa Ki Dhani | खेसवा की ढाणी | खेसवा की धनी
+Mohanwari | मोहनबाड़ी | मोहनवारी
+Dhani Khedara | Dhani Khedara | धनी खेदारा
+Dhani Kharbasa | ढाणी खरबासा | धनी खरबासा
+Dhani Barki | Dhani Barki | धनी बरकी
+Jatbaharod | जाटबहरोड़ | जातबहारोड
+Bhoodli | भूडली | भूदली
+Rundh Indore | रुंध इंदोर | रुंध इंदोरे
+Bajhada | बाझडा | बझदा
+Bandhda | बन्‍धडा | बांधदा
+Bhoodki | भूड़की | भूदकी
+Husepur | हुसैपुर | हुसेपुर
+Beedooka | बीदूका | बीडूका
+Bandka | बांदका | बंदका
+Govind Pura | गोविन्‍दपुरा | गोविंद पुरा
+Dhaulet | धौलैट | धौलेट
+Bodoli | बाैडोली | बोडोली
+Vas Baulkhera | Vas Baulkhera | वास बौलखेरा
+Nangla Dhunai | Nangla Dhunai | नांगला धुनाई
+Karenua | Karenua | करेनुआ
+Nagala Baghaiya | Nagala Baghaiya | नगाला बघैया
+Uwar | Uwar | उवार
+Poonth | Poonth | पूंठ
+Rundh Helak Bari | Rundh Helak Bari | रुंध हेलक बारी
+Mahangaya | महँगाया | महंगया
+Naugaya | नौगाया | नौगया
+Birhatha | बिरहठा | बिरहथा
+Pasauda | PASAUDA | पसौदा
+Rataua | Rataua | रतौआ
+Nibhera | Nibhera | निभेरा
+Madauli | Madauli | मदौली
+Dumariya | Dumariya | डुमरिया
+Vinauan | Vinauan | विनौआं
+Nagla Pachhandara | Nagla Pachhandara | नागला पछंदरा
+Moroli Dahar | Moroli Dahar | मोरोली दहर
+Mairtha | Mairtha | मैरथा
+Bhidiyani | Bhidiyani | भिडियानी
+Khohari | Khohari | खोहरी
+Nonerapura Chandoo | Nonerapura Chandoo | नोनेरापुरा चंदू
+Levadapura | Levadapura | लेवड़ापुरा
+Dhaurr | Dhaurr | धौर
+Bavripura | Bavripura | बावरीपुरा
+Gumanpur | Gumanpur | गुमानपुर
+Tajpura | Tajpura | ताजपुरा
+Garhi Khirana | गढी खिराना | गढ़ी खिराना
+Fondpura | Fondpura | फोंडपुरा
+Padoorppura | Padoorppura | पदुर्प्पुरा
+Poothpura | Poothpura | पूथपुरा
+Husainpura | Husainpura | हुसैनपुरा
+Kharairpura | Kharairpura | खरैरपुरा
+Sewar | Sewar | सेवार
+Badhupura | Badhupura | बधुपुरा
+Matsoora | Matsoora | मत्सूरा
+Kukra | KUKRA | कुकरा
+Gopalpura | Gopalpura | गोपालपुरा
+Basai Nawab | Basai Nawab | बसाई नवाब
+Banki | बनकी | बांकी
+Bajheda | Bajheda | बझेड़ा
+Raundkala | राडकला | रौंदकला
+Raund Khurd | राडखुर्द | रौंद खुर्द
+Chaurandapura | चौरण्‍डापुरा | चौरंदापुरा
+Gawandiyapura | गांवडियापुरा | गवांडियापुरा
+Barh Dulhlpal | बाढ दूल्‍हेपाल | बर्ह दुल्हपाल
+Mandhai | माढई | मंधाई
+Khareta | खरैटा | खरेटा
+Basai Dalapura | बसई दलापुरा | बसाई दलापुरा
+Bherat | भेरट | भेरत
+Sindhupura | सिन्धुपुरा | सिंधुपुरा
+Kishanpura | Kishanpura | किशनपुरा
+Udgaon | उदगाॅव | उदगांव
+Kuangaon | कुऑगांव | कुआंगांव
+Galad Kalan | गालद कलां | गलाद कलान
+Panvdera | पॉवडेरा | पांवडेरा
+Nahri Khurd May Jharkund | नाहरी खुर्द मय झरकुण्‍ड | नाहरी खुर्द मय झारकुंड
+Jonla | जाेला | जोनला
+Binjari | बिन्‍जारी | बिंजरी
+Dehakwa | डेहकवा | देहकवा
+Kathooli Dangaycha | Kathooli Dangaycha | कठूली दंगायचा
+Bhid | भींड | भीड़
+Akshayagarh | अक्षयगढ | अक्षयगढ़
+Kila Khandar | किला खण्‍डार | किला खंडार
+Khandewala | खण्‍डेवला | खांडेवाला
+Bohana | बोहना | बोहाना
+Mamroth | मामरोठ | ममरोठ
+Ankoda | आंकोदा | अंकोड़ा
+Ramchandrapura | रामचन्‍द्रपुरा | रामचंद्रपुरा
+Barh Bichchhi | बाढबीच्‍छी | बर्ह बिच्छी
+Dausa Rural | Dausa Rural | दौसा रूरल
+Roru Bari | रोरू बड़ी | रोरू बारी
+Dagran | ड़ागरां | डागरान
+Bhairu Pura | भेरुंपुरा | भैरू पुरा
+Bhagu Mil Ka Bas | भागू मील का बास | भागू मिल का बस
+Kheechdon Ki Dhani | खीचडों की ढाणी | खीचड़ों की धनी
+Malsiwas | मलसीवास | मालसीवास
+Punani | पूननी | पुनानी
+Bhooriyon Ki Dhani | भूरीयों की ढाणी | भूरियों की धनी
+Bhakharon Ki Dhani | भाखरों की ढाणी | भाखरों की धनी
+Khirwa | खीरवा | खिरवा
+Khinwasar | खींवासर | खिनवासर
+Birodi Bari | बिड़ोदी बड़ी | बिरोड़ी बारी
+Birodi Chhoti | बिड़ोदी छोटी | बिरोड़ी छोटी
+Chak Birodi | चक बिड़ोदी | चक बिरोड़ी
+Ghadel Nagar | घड़ेल नगर | घडेल नागर
+Bhojyana | भोज्याणा | भोज्याना
+Nathawaton Ki Dhani | नाथावतों की ढाणी | नथावतों की धनी
+Laxmana Ka Bas | लक्षमणा का बास | लक्ष्मणा का बस
+Khurdi | Khurdi | खुर्दी
+Bhairoopura | भैरुपुरा | भैरूपुरा
+Gothra Tagalan | गोठडा़ तगालान | गोथरा तगलन
+Lambi Ki Dhani | लाम्बी की ढाणी | लम्बी की धनी
+Suliyawas | सूलियालास | सुलियावास
+Mundiyawas | मूण्डियावास | मुंडियावास
+Charanbas Tulika | चरणवास तुलिका | चरणबास तुलिका
+Chetandas Ki Dhani | चेतनदास की ढाणी | चेतनदास की धनी
+Gilo Ki Dhani | गीलों की ढाणी | गिलो की धनी
+Charanwas | चारणवास | चरणवास
+Bhordon Ka Bas | भोरडों का बास | भोर्दों का बस
+Dhani Derawali | ढाणी डेरावाली | धनी डेरावाली
+Nehron Ki Dhani | नेहरों की ढाणी | नेहरों की धनी
+Tapeeplya | तपीपल्‍या | तापीपल्या
+Sri Madhopur | श्रीमाधोपुर | सरी माधोपुर
+Holiya Ka Bas | होल्या का बास | होलिया का बस
+Dhabawali | ढाबावाली | धाबावाली
+Narsinghpuri | नृसिंहपुरी | नरसिंहपुरी
+Bandhawala-Bhopalpura | बंधावाला-गोपालपुरा | बांधावाला-भोपालपुरा
+Charanwas Urf Puranabas | चारणवास उर्फ पुरानाबास | चरणवास उर्फ पुराणाबास
+Bagawala | बागावाला | बगावाला
+Peethampuri | पीथमपुरी | पीठमपुरी
+Mohanpura Urf Kharkara | मोहनपुरा उर्फ खरकडा | मोहनपुरा उर्फ खरकरा
+Kachreda | काचरेडा़ | कचरेड़ा
+Jhinthala | झींठला | झिंठला
+Odint | ऑडिन्ट | ओडिंट
+Didwana | डीडवाना | डिडवाना
+Nojlan Ki Dhani | नोजलां की ढाणी | नोजलान की धनी
+Mundaliya Ki Dhani | मुन्दलिया की ढाणी | मुंडलिया की धनी
+Janewa East | जानेवा पूर्व | जनेवा ईस्ट
+Janewa West | जानेवा पश्चिम | जनेवा वेस्ट
+Gudharohili | गुढारोहिली | गुधारोहिली
+Somna | सोमणा | सोमना
+Shivnada | शिवनाड़ा | शिवनादा
+Isharnavra | ईशरनावड़ा | इशरनवरा
+Sowon Ki Dhani | सोवों की ढाणी | सोवों की धनी
+Andolav | अणदोलाव | आंदोलव
+Magre Wali Dhani | मगरे वाली ढाणी | मगरे वाली धनी
+Joginada | जोगीनाडा | जोगीनादा
+Khorwa | खोडवा | खोरवा
+Ganthiya | गठिया | गांठिया
+Satlawas | सातलावास | सतलावास
