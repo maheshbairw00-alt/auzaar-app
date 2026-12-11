@@ -6,6 +6,7 @@ name: APK बनाओ
 on:
   push:
     branches: [main]
+    paths-ignore: ['tools/**', '.github/workflows/places.yml']
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,29 @@
+# राजस्थान के ज़िले/तहसील/गाँव सरकारी LGD से लाओ → places-data ब्रांच में CSV
+name: गाँव की लिस्ट लाओ
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/fetch_lgd.py', '.github/workflows/places.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyarrow
+      - run: |
+          mkdir -p out
+          python tools/fetch_lgd.py 2>&1 | tee out/log.txt
+      - if: always()
+        run: |
+          mkdir -p out; cp -r out /tmp/pd
+          cd /tmp/pd
+          git init -q -b places-data
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "LGD Rajasthan ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" places-data
