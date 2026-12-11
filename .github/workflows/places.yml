@@ -21,7 +21,7 @@ jobs:
           python tools/fetch_lgd.py 2>&1 | tee out/log.txt
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.10'
       - name: हिंदी में बदलो (AI4Bharat)
         timeout-minutes: 240
         run: |
