@@ -7,9 +7,11 @@ import '../widgets/common.dart';
 import 'worker_profile_screen.dart';
 
 /// "मेरे लोग": फ़ॉलो किए लोगों की ख़बरें – कौन खाली हुआ, नया काम, नई फ़ोटो
+/// embedded = true हो तो प्रोफ़ाइल के अंदर बिना AppBar के दिखता है
 class FeedTab extends StatefulWidget {
   final AppUser me;
-  const FeedTab({super.key, required this.me});
+  final bool embedded;
+  const FeedTab({super.key, required this.me, this.embedded = false});
   @override
   State<FeedTab> createState() => _FeedTabState();
 }
@@ -33,9 +35,8 @@ class _FeedTabState extends State<FeedTab> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('👥 मेरे लोग')),
-        body: StreamBuilder<List<String>>(
+  Widget build(BuildContext context) {
+    final body = StreamBuilder<List<String>>(
           stream: Db.i.followingIds(),
           builder: (context, idsSnap) {
             if (!idsSnap.hasData) return const Centered('लोड हो रहा है…', loading: true);
@@ -60,7 +61,11 @@ class _FeedTabState extends State<FeedTab> {
                     setState(() => future = _load(ids));
                     await future;
                   },
-                  child: ListView(padding: const EdgeInsets.all(14), children: [
+                  child: ListView(
+                      shrinkWrap: widget.embedded,
+                      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+                      padding: const EdgeInsets.all(14),
+                      children: [
                     Wrap(spacing: 8, children: [
                       for (final f in const [('all', 'सब'), ('free', '🟢 अभी खाली'), ('job', '💼 काम')])
                         ChoiceChip(
@@ -78,8 +83,10 @@ class _FeedTabState extends State<FeedTab> {
               },
             );
           },
-        ),
-      );
+        );
+    if (widget.embedded) return body;
+    return Scaffold(appBar: AppBar(title: const Text('👥 मेरे लोग')), body: body);
+  }
 
   List<Widget> _body(_FeedData d, Map<String, AppUser> byId) {
     if (filter == 'free') {

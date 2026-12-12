@@ -5,12 +5,16 @@ import '../models/models.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
 import '../widgets/location_picker.dart';
+import 'search_tab.dart';
 import 'worker_profile_screen.dart';
 
 const _kBlue = Color(0xFF1565C0);
 const _kBlueSoft = Color(0xFFE3F0FC);
 
-/// 💼 काम पोस्ट: कारीगर चाहिए / मैं खाली हूँ, काम चाहिए
+/// पोस्ट बदलने पर बढ़ता है – होम और काम की लिस्ट दोबारा लोड होती हैं
+final jobsTick = ValueNotifier<int>(0);
+
+/// काम टैब: "काम पोस्ट" (कारीगर चाहिए / मैं खाली हूँ) और "कारीगर खोजें"
 class JobsTab extends StatefulWidget {
   final AppUser me;
   const JobsTab({super.key, required this.me});
@@ -19,8 +23,6 @@ class JobsTab extends StatefulWidget {
 }
 
 class _JobsTabState extends State<JobsTab> {
-  final _tick = ValueNotifier<int>(0);
-
   Future<void> _newPost() async {
     final me = widget.me;
     if (me.name.trim().isEmpty || !me.address.isComplete) {
@@ -48,7 +50,7 @@ class _JobsTabState extends State<JobsTab> {
     if (kind == null || !mounted) return;
     final ok = await Navigator.push<bool>(
         context, MaterialPageRoute(builder: (_) => PostJobScreen(me: me, kind: kind)));
-    if (ok == true) _tick.value++;
+    if (ok == true) jobsTick.value++;
   }
 
   Widget _choice(BuildContext c, String kind, IconData icon, Color fg, Color bg, String t, String s) => InkWell(
@@ -76,7 +78,7 @@ class _JobsTabState extends State<JobsTab> {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('💼 काम पोस्ट'),
+            title: const Text('काम'),
             actions: [
               IconButton(
                 tooltip: 'नई पोस्ट',
@@ -88,10 +90,10 @@ class _JobsTabState extends State<JobsTab> {
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white70,
               indicatorColor: Colors.white,
-              tabs: [Tab(text: 'सभी पोस्ट'), Tab(text: 'मेरी पोस्ट')],
+              tabs: [Tab(text: 'काम पोस्ट'), Tab(text: 'कारीगर खोजें')],
             ),
           ),
-          body: TabBarView(children: [_AllJobs(me: widget.me, tick: _tick), _MyJobs(me: widget.me)]),
+          body: TabBarView(children: [_AllJobs(me: widget.me, tick: jobsTick), FindWorkers(me: widget.me)]),
         ),
       );
 }
@@ -429,26 +431,6 @@ class JobCard extends StatelessWidget {
           insetPadding: const EdgeInsets.all(8),
           child: InteractiveViewer(child: Base64Image(data)),
         ),
-      );
-}
-
-class _MyJobs extends StatelessWidget {
-  final AppUser me;
-  const _MyJobs({required this.me});
-  @override
-  Widget build(BuildContext context) => StreamBuilder<List<JobPost>>(
-        stream: Db.i.myJobs(),
-        builder: (context, s) {
-          if (s.hasError) return Centered('लोड नहीं हुआ।\n${s.error}');
-          if (!s.hasData) return const Centered('लोड हो रहा है…', loading: true);
-          final list = s.data!;
-          if (list.isEmpty) {
-            return const Centered('आपने अभी कोई पोस्ट नहीं डाली।\nऊपर "+" दबाएँ।');
-          }
-          return ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 30), children: [
-            for (final j in list) JobCard(job: j, me: me, mine: true),
-          ]);
-        },
       );
 }
 

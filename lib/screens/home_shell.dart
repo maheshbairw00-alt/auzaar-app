@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 import '../services/app_config.dart';
-import 'feed_tab.dart';
+import 'home_tab.dart';
 import 'jobs_tab.dart';
 import 'me_tab.dart';
-import 'search_tab.dart';
+import 'shops_tab.dart';
 
-/// नीचे 4 टैब: खोजें · काम · मेरे लोग · प्रोफ़ाइल
+/// नीचे 4 टैब: होम · काम · दुकानें · प्रोफ़ाइल
 class HomeShell extends StatefulWidget {
   final AppUser me;
   const HomeShell({super.key, required this.me});
@@ -32,9 +32,9 @@ class _HomeShellState extends State<HomeShell> {
           final tabs = ValueListenableBuilder<int>(
             valueListenable: categoriesVersion,
             builder: (context, v, _) => IndexedStack(index: tab, children: [
-              SearchTab(key: ValueKey('s$v'), me: me, openFeed: () => go(2)),
-              JobsTab(me: me),
-              FeedTab(me: me),
+              HomeTab(key: ValueKey('h$v'), me: me, openWork: () => go(1)),
+              JobsTab(key: ValueKey('j$v'), me: me),
+              const ShopsTab(),
               MeTab(me: me),
             ]),
           );
@@ -69,9 +69,10 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: tab,
         onDestinationSelected: go,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.search), label: 'खोजें'),
-          NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'काम पोस्ट'),
-          NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'मेरे लोग'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'होम'),
+          NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'काम'),
+          NavigationDestination(
+              icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'दुकानें'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'प्रोफ़ाइल'),
         ],
       ),
