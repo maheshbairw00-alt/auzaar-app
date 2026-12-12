@@ -341,29 +341,39 @@ class Db {
 
   // ───────────── काम (जॉब पोस्ट) ─────────────
 
-  Future<List<JobPost>> openJobs(AppUser me) async {
-    final q = await jobs
-        .where('districtId', isEqualTo: me.address.districtId)
-        .where('status', isEqualTo: 'open')
-        .limit(150)
-        .get();
-    final blockedMe = <String>{};
+  /// काम पोस्ट की लिस्ट: मेरा ज़िला या पूरा राजस्थान। चालू ऊपर, पूरी हुई नीचे।
+  Future<JobFeed> jobFeed(AppUser me, {required bool wholeState}) async {
+    final QuerySnapshot<Map<String, dynamic>> q = wholeState
+        ? await jobs.orderBy('createdAt', descending: true).limit(120).get()
+        : await jobs.where('districtId', isEqualTo: me.address.districtId).limit(150).get();
     final list = q.docs.map(JobPost.fromDoc).toList();
-    // जिन्होंने मुझे ब्लॉक किया उनके काम मत दिखाओ
-    final owners = list.map((j) => j.ownerUid).toSet().toList();
-    for (final u in await usersByIdsRaw(owners)) {
-      if (u.hiddenFrom.contains(uid) || u.banned) blockedMe.add(u.uid);
+    final ids = list.map((j) => j.ownerUid).toSet().toList();
+    final owners = <String, AppUser>{};
+    for (final u in await usersByIdsRaw(ids)) {
+      owners[u.uid] = u;
     }
-    final res = list.where((j) => !blockedMe.contains(j.ownerUid)).toList();
+    final week = DateTime.now().subtract(const Duration(days: 7));
+    final res = list.where((j) {
+      final o = owners[j.ownerUid];
+      if (o == null || o.banned || o.hiddenFrom.contains(uid)) return false;
+      if (j.isStale) return false;
+      // पूरी हुई पोस्ट हफ़्ते भर दिखती है
+      if (!j.isOpen && (j.createdAt ?? DateTime(2000)).isBefore(week)) return false;
+      return true;
+    }).toList();
     int score(JobPost j) =>
+        (j.isOpen ? 100 : 0) +
         (j.address.villageId == me.address.villageId ? 2 : 0) +
         (j.address.tehsilId == me.address.tehsilId ? 1 : 0);
     res.sort((a, b) {
-      final s = score(b).compareTo(score(a));
-      if (s != 0) return s;
+      if (a.isOpen != b.isOpen) return a.isOpen ? -1 : 1;
+      if (a.isOpen) {
+        final s = score(b).compareTo(score(a));
+        if (s != 0 && !wholeState) return s;
+      }
       return (b.createdAt ?? DateTime(2000)).compareTo(a.createdAt ?? DateTime(2000));
     });
-    return res;
+    return JobFeed(res, owners);
   }
 
   Future<List<AppUser>> usersByIdsRaw(List<String> ids) async {
@@ -387,31 +397,58 @@ class Db {
       });
 
   Future<void> postJob(AppUser me,
-      {required String category,
+      {required String kind,
+      required String category,
       required String title,
       required String details,
       required int workers,
       required int rate,
       required String date,
-      required Address address}) async {
+      required Address address,
+      List<String> images = const []}) async {
     final ref = jobs.doc();
-    await ref.set({
+    final batch = _fs.batch();
+    batch.set(ref, {
       'ownerUid': uid,
       'ownerName': me.name,
+      'kind': kind,
       'category': category,
       'title': title.trim(),
       'details': details.trim(),
       'workersNeeded': workers,
       'rate': rate,
       'date': date.trim(),
+      'images': images,
       ...address.toMap(),
       'status': 'open',
       'createdAt': FieldValue.serverTimestamp(),
     });
-    await _activity(me, 'job', 'ने नया काम डाला: ${title.trim()}', jobId: ref.id);
+    // एडमिन की "फ़ोटो जाँच" लिस्ट में
+    for (final p in images) {
+      batch.set(_fs.collection('photoQueue').doc(), {
+        'uid': uid,
+        'name': me.name,
+        'photoId': 'job_${ref.id}',
+        'data': p,
+        'at': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+    if (kind == 'available' && !me.available) {
+      try {
+        await userRef(uid).update({'available': true});
+      } catch (_) {}
+    }
+    await _activity(me, 'job',
+        kind == 'available' ? 'खाली हैं, काम चाहिए: ${title.trim()}' : 'ने नया काम डाला: ${title.trim()}',
+        jobId: ref.id);
   }
 
-  Future<void> closeJob(String id) => jobs.doc(id).update({'status': 'closed'});
+  /// काम पूरा: reason = 'here' (यहीं से मिले) / 'elsewhere' / 'cancelled'
+  Future<void> completeJob(String id, String reason) =>
+      jobs.doc(id).update({'status': 'done', 'closeReason': reason, 'doneAt': FieldValue.serverTimestamp()});
+  Future<void> reopenJob(String id) =>
+      jobs.doc(id).update({'status': 'open', 'closeReason': '', 'createdAt': FieldValue.serverTimestamp()});
   Future<void> deleteJob(String id) => jobs.doc(id).delete();
 
   // ───────────── रिपोर्ट और ब्लॉक ─────────────
@@ -617,4 +654,10 @@ Future<List<String>> pickManyPhotos({int maxWidth = 800, int quality = 55}) asyn
     if (bytes.length <= 700 * 1024) out.add(base64Encode(bytes));
   }
   return out;
+}
+
+class JobFeed {
+  final List<JobPost> jobs;
+  final Map<String, AppUser> owners;
+  JobFeed(this.jobs, this.owners);
 }

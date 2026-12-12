@@ -186,6 +186,11 @@ class AdminDb {
       if (photoId == 'avatar') {
         final u = await _users.doc(uid).get();
         if ((u.data()?['photo'] ?? '') == data) await removeAvatar(uid);
+      } else if (photoId.startsWith('job_')) {
+        final ref = _fs.collection('jobs').doc(photoId.substring(4));
+        final j = await ref.get();
+        final imgs = (j.data()?['images'] as List? ?? []).where((x) => x != data).toList();
+        if (j.exists) await ref.update({'images': imgs});
       } else if (photoId.isNotEmpty) {
         await _users.doc(uid).collection('photos').doc(photoId).delete();
       }

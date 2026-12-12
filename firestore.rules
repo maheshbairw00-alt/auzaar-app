@@ -122,9 +122,12 @@ service cloud.firestore {
     match /jobs/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.ownerUid == me() && notBanned()
-        && request.resource.data.status == 'open';
+        && request.resource.data.status == 'open'
+        && request.resource.data.get('images', []).size() <= 3
+        && request.resource.data.get('kind', 'hire') in ['hire', 'available'];
       allow update: if signedIn() && resource.data.ownerUid == me()
-        && request.resource.data.ownerUid == me();
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.get('images', []).size() <= 3;
       allow delete: if signedIn() && (resource.data.ownerUid == me() || isAdmin());
     }
 

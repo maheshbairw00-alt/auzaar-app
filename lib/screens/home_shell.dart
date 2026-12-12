@@ -70,7 +70,7 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: go,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.search), label: 'खोजें'),
-          NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'काम'),
+          NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'काम पोस्ट'),
           NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'मेरे लोग'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'प्रोफ़ाइल'),
         ],

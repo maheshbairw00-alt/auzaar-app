@@ -172,7 +172,10 @@ class JobPost {
   final String id, ownerUid, ownerName, title, category, details, date;
   final int workersNeeded, rate;
   final Address address;
-  final String status; // 'open' / 'closed'
+  final String status; // 'open' / 'done' (पुराने: 'closed')
+  final String kind; // 'hire' = कारीगर चाहिए, 'available' = मैं खाली हूँ
+  final String closeReason; // 'here' / 'elsewhere' / 'cancelled'
+  final List<String> images;
   final DateTime? createdAt;
 
   JobPost({
@@ -187,10 +190,17 @@ class JobPost {
     required this.rate,
     required this.address,
     required this.status,
+    this.kind = 'hire',
+    this.closeReason = '',
+    this.images = const [],
     this.createdAt,
   });
 
   bool get isOpen => status == 'open';
+  bool get isAvailableKind => kind == 'available';
+  /// 15 दिन से पुरानी चालू पोस्ट – सबके सामने से हट जाती है, मालिक से "काम हो गया?" पूछा जाता है
+  bool get isStale =>
+      isOpen && createdAt != null && DateTime.now().difference(createdAt!).inDays >= 15;
 
   factory JobPost.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
@@ -206,6 +216,9 @@ class JobPost {
       rate: _int(d['rate']),
       address: Address.fromMap(d),
       status: (d['status'] ?? 'open') as String,
+      kind: (d['kind'] ?? 'hire') as String,
+      closeReason: (d['closeReason'] ?? '') as String,
+      images: [for (final x in (d['images'] as List? ?? const [])) x.toString()],
       createdAt: _date(d['createdAt']),
     );
   }
