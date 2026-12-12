@@ -106,7 +106,7 @@ class _AllJobs extends StatefulWidget {
 
 class _AllJobsState extends State<_AllJobs> with AutomaticKeepAliveClientMixin {
   late Future<JobFeed> future;
-  bool whole = false;
+  bool whole = true;
   String kind = 'all';
   @override
   bool get wantKeepAlive => true;
@@ -150,7 +150,7 @@ class _AllJobsState extends State<_AllJobs> with AutomaticKeepAliveClientMixin {
         final feed = s.data;
         final list = feed == null
             ? <JobPost>[]
-            : feed.jobs.where((j) => j.ownerUid != Db.i.uid && (kind == 'all' || j.kind == kind)).toList();
+            : feed.jobs.where((j) => kind == 'all' || j.kind == kind).toList();
         return RefreshIndicator(
           onRefresh: _reload,
           child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 30), children: [
@@ -181,7 +181,8 @@ class _AllJobsState extends State<_AllJobs> with AutomaticKeepAliveClientMixin {
                     textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, height: 1.6)),
               )
             else
-              for (final j in list) JobCard(job: j, me: widget.me, owner: feed.owners[j.ownerUid]),
+              for (final j in list)
+                JobCard(job: j, me: widget.me, owner: feed.owners[j.ownerUid], mine: j.ownerUid == Db.i.uid),
           ]),
         );
       },

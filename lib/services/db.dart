@@ -363,13 +363,14 @@ class Db {
     }).toList();
     int score(JobPost j) =>
         (j.isOpen ? 100 : 0) +
-        (j.address.villageId == me.address.villageId ? 2 : 0) +
-        (j.address.tehsilId == me.address.tehsilId ? 1 : 0);
+        (j.address.villageId == me.address.villageId ? 4 : 0) +
+        (j.address.tehsilId == me.address.tehsilId ? 2 : 0) +
+        (j.address.districtId == me.address.districtId ? 1 : 0);
     res.sort((a, b) {
       if (a.isOpen != b.isOpen) return a.isOpen ? -1 : 1;
       if (a.isOpen) {
         final s = score(b).compareTo(score(a));
-        if (s != 0 && !wholeState) return s;
+        if (s != 0) return s;
       }
       return (b.createdAt ?? DateTime(2000)).compareTo(a.createdAt ?? DateTime(2000));
     });
