@@ -173,7 +173,8 @@ class Db {
       final d = s.data();
       String? p;
       if (d?['contactSet'] == true) {
-        p = (whatsapp ? d?['waNumber'] : d?['callNumber']) as String?;
+        final key = whatsapp ? 'waNumber' : 'callNumber';
+        p = d?[key] as String?;
       } else {
         p = d?['phone'] as String?;
       }
