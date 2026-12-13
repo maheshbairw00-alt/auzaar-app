@@ -59,6 +59,9 @@ class AppUser {
   final bool banned; // एडमिन ने बैन किया – लॉगिन बंद, किसी को नहीं दिखता
   final List<String> hiddenFrom; // जिन्हें इसने ब्लॉक किया – उन्हें ये नहीं दिखेगा
   final DateTime? createdAt;
+  // संपर्क: contactSet=false यानी पुराना खाता – कॉल/WhatsApp बटन चालू, नंबर लिखा नहीं दिखता
+  final bool contactSet, hasCall, hasWa, hasEmail;
+  final String callShown, waShown; // दूसरों को दिखने वाला (आधा छुपा हो सकता है) नंबर
 
   AppUser({
     required this.uid,
@@ -80,9 +83,18 @@ class AppUser {
     this.banned = false,
     required this.hiddenFrom,
     this.createdAt,
+    this.contactSet = false,
+    this.hasCall = false,
+    this.hasWa = false,
+    this.hasEmail = false,
+    this.callShown = '',
+    this.waShown = '',
   });
 
   bool get isWorker => role == 'worker';
+  bool get canCall => contactSet ? hasCall : true;
+  bool get canWa => contactSet ? hasWa : true;
+  bool get canMail => contactSet && hasEmail;
   double get rating => ratingCount == 0 ? 0 : ratingSum / ratingCount;
 
   /// 3 या ज़्यादा रिपोर्ट → जाँच होने तक छिपा (verified को छोड़कर)
@@ -116,6 +128,12 @@ class AppUser {
       banned: d['banned'] == true,
       hiddenFrom: _strList(d['hiddenFrom']),
       createdAt: _date(d['createdAt']),
+      contactSet: d['contactSet'] == true,
+      hasCall: d['hasCall'] == true,
+      hasWa: d['hasWa'] == true,
+      hasEmail: d['hasEmail'] == true,
+      callShown: (d['callShown'] ?? '') as String,
+      waShown: (d['waShown'] ?? '') as String,
     );
   }
 }
@@ -177,6 +195,7 @@ class JobPost {
   final String closeReason; // 'here' / 'elsewhere' / 'cancelled'
   final List<String> images;
   final DateTime? createdAt;
+  final int likeCount;
 
   JobPost({
     required this.id,
@@ -194,6 +213,7 @@ class JobPost {
     this.closeReason = '',
     this.images = const [],
     this.createdAt,
+    this.likeCount = 0,
   });
 
   bool get isOpen => status == 'open';
@@ -220,7 +240,40 @@ class JobPost {
       closeReason: (d['closeReason'] ?? '') as String,
       images: [for (final x in (d['images'] as List? ?? const [])) x.toString()],
       createdAt: _date(d['createdAt']),
+      likeCount: _int(d['likeCount']),
     );
+  }
+}
+
+/// दो लोगों की चैट (chats/{id})
+class ChatInfo {
+  final String id, last, lastBy;
+  final List<String> users;
+  final DateTime? lastAt;
+  final Map<String, int> unread;
+  ChatInfo(this.id, this.users, this.last, this.lastBy, this.lastAt, this.unread);
+
+  String other(String me) => users.firstWhere((u) => u != me, orElse: () => '');
+  int unreadFor(String me) => unread[me] ?? 0;
+
+  factory ChatInfo.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data() ?? {};
+    final un = <String, int>{};
+    if (d['unread'] is Map) {
+      (d['unread'] as Map).forEach((k, v) => un[k.toString()] = _int(v));
+    }
+    return ChatInfo(doc.id, _strList(d['users']), (d['last'] ?? '') as String, (d['lastBy'] ?? '') as String,
+        _date(d['lastAt']), un);
+  }
+}
+
+class ChatMessage {
+  final String id, from, text;
+  final DateTime? at;
+  ChatMessage(this.id, this.from, this.text, this.at);
+  factory ChatMessage.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data() ?? {};
+    return ChatMessage(doc.id, (d['from'] ?? '') as String, (d['text'] ?? '') as String, _date(d['at']));
   }
 }
 

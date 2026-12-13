@@ -285,12 +285,12 @@ class Stars extends StatelessWidget {
 
 // ───────────── कॉल / WhatsApp ─────────────
 
-/// नंबर स्क्रीन पर नहीं दिखता – बटन दबाने पर ही लाया जाता है।
+/// बटन दबाने पर ही नंबर लाया जाता है (पूरा नंबर सामने वाले के फ़ोन/WhatsApp में खुलता है)।
 Future<void> contactUser(BuildContext context, String otherUid, {required bool whatsapp, String message = ''}) async {
-  final phone = await Db.i.getPhone(otherUid);
+  final phone = await Db.i.getPhone(otherUid, whatsapp: whatsapp);
   if (!context.mounted) return;
   if (phone == null) {
-    toast(context, 'इनसे संपर्क नहीं हो सकता');
+    toast(context, 'इन्होंने ये संपर्क नहीं जोड़ा। चैट से बात करें');
     return;
   }
   final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
@@ -303,42 +303,72 @@ Future<void> contactUser(BuildContext context, String otherUid, {required bool w
   }
 }
 
+Future<void> emailUser(BuildContext context, String otherUid) async {
+  final e = await Db.i.getEmail(otherUid);
+  if (!context.mounted) return;
+  if (e == null) {
+    toast(context, 'इन्होंने ईमेल नहीं जोड़ा');
+    return;
+  }
+  final ok = await launchUrl(Uri(scheme: 'mailto', path: e), mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) toast(context, 'ईमेल ऐप नहीं खुला');
+}
+
+/// चैट (अगर onChat दी हो), कॉल और WhatsApp – कॉल/WhatsApp तभी जब उस आदमी ने नंबर जोड़ा हो
 class ContactButtons extends StatelessWidget {
   final String otherUid;
+  final AppUser? user;
+  final VoidCallback? onChat;
   final String message;
   final double height;
-  const ContactButtons({super.key, required this.otherUid, this.message = '', this.height = 52});
+  const ContactButtons(
+      {super.key, required this.otherUid, this.user, this.onChat, this.message = '', this.height = 52});
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(
-          child: SizedBox(
-            height: height,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(height)),
-              onPressed: () => contactUser(context, otherUid, whatsapp: false),
-              icon: const Icon(Icons.call),
-              label: const Text('कॉल करो'),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final canCall = user?.canCall ?? true;
+    final canWa = user?.canWa ?? true;
+    final items = <Widget>[
+      if (onChat != null)
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: Size.fromHeight(height), padding: const EdgeInsets.symmetric(horizontal: 6)),
+          onPressed: onChat,
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: const Text('चैट'),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SizedBox(
-            height: height,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size.fromHeight(height),
-                foregroundColor: const Color(0xFF128C3E),
-                side: const BorderSide(color: Color(0xFF25D366), width: 2),
-              ),
-              onPressed: () => contactUser(context, otherUid, whatsapp: true, message: message),
-              icon: const Icon(Icons.chat),
-              label: const Text('WhatsApp'),
-            ),
+      if (canCall)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size.fromHeight(height),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            foregroundColor: kGreen,
+            side: const BorderSide(color: kGreen, width: 2),
           ),
+          onPressed: () => contactUser(context, otherUid, whatsapp: false),
+          icon: const Icon(Icons.call),
+          label: const Text('कॉल'),
         ),
-      ]);
+      if (canWa)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size.fromHeight(height),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            foregroundColor: const Color(0xFF128C3E),
+            side: const BorderSide(color: Color(0xFF25D366), width: 2),
+          ),
+          onPressed: () => contactUser(context, otherUid, whatsapp: true, message: message),
+          icon: const Icon(Icons.chat),
+          label: const Text('WhatsApp'),
+        ),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Row(children: [
+      for (var i = 0; i < items.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(child: SizedBox(height: height, child: items[i])),
+      ],
+    ]);
+  }
 }
 
 /// सादा पेज: लोडिंग / ख़ाली / एरर

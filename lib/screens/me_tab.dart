@@ -8,6 +8,8 @@ import '../services/app_config.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
 import 'admin/admin_screen.dart';
+import 'chat_screen.dart';
+import 'contact_settings_screen.dart';
 import 'feed_tab.dart';
 import 'help_screen.dart';
 import 'jobs_tab.dart';
@@ -33,6 +35,7 @@ class _MeTabState extends State<MeTab> {
   List<(String, IconData)> get _secs => [
         if (me.isWorker) ('काम की फ़ोटो', Icons.photo_library_outlined),
         ('मेरी पोस्ट', Icons.work_outline),
+        ('चैट', Icons.chat_bubble_outline),
         ('मेरे लोग', Icons.people_outline),
       ];
 
@@ -100,8 +103,16 @@ class _MeTabState extends State<MeTab> {
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
+                  onPressed: () => push(const ContactSettingsScreen()),
+                  child: const Text('संपर्क'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
                   onPressed: () => shareProfile(me),
-                  child: const Text('शेयर करें'),
+                  child: const Text('शेयर'),
                 ),
               ),
             ]),
@@ -146,7 +157,19 @@ class _MeTabState extends State<MeTab> {
                       ),
                     ),
                     child: Column(children: [
-                      Icon(secs[i].$2, color: i == cur ? kGreen : Colors.black45),
+                      secs[i].$1 == 'चैट'
+                          ? StreamBuilder<List<ChatInfo>>(
+                              stream: Db.i.myChats(),
+                              builder: (c, cs) {
+                                final n = (cs.data ?? []).fold<int>(0, (a, x) => a + x.unreadFor(Db.i.uid));
+                                return Badge(
+                                  isLabelVisible: n > 0,
+                                  label: Text('$n'),
+                                  child: Icon(secs[i].$2, color: i == cur ? kGreen : Colors.black45),
+                                );
+                              },
+                            )
+                          : Icon(secs[i].$2, color: i == cur ? kGreen : Colors.black45),
                       Text(secs[i].$1,
                           style: TextStyle(
                               fontSize: 12,
@@ -214,6 +237,8 @@ class _MeTabState extends State<MeTab> {
             );
           },
         );
+      case 'चैट':
+        return ChatList(me: me);
       default:
         return FeedTab(me: me, embedded: true);
     }

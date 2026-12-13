@@ -87,6 +87,13 @@ class Db {
         'reportCount': 0,
         'verified': false,
         'hiddenFrom': <String>[],
+        // नया खाता: संपर्क तब तक बंद, जब तक ख़ुद न जोड़े (तब तक सिर्फ़ चैट)
+        'contactSet': true,
+        'hasCall': false,
+        'hasWa': false,
+        'hasEmail': false,
+        'callShown': '',
+        'waShown': '',
         'adultConfirmed': true,
         'consentAt': FieldValue.serverTimestamp(),
         'createdAt': FieldValue.serverTimestamp(),
@@ -103,7 +110,7 @@ class Db {
     final batch = _fs.batch();
     batch.set(userRef(uid), data, SetOptions(merge: true));
     batch.set(userRef(uid).collection('private').doc('contact'),
-        {'phone': myPhone}, SetOptions(merge: true));
+        {'phone': myPhone, if (isNew) 'contactSet': true}, SetOptions(merge: true));
     if (photoChanged) {
       batch.set(_fs.collection('photoQueue').doc(), {
         'uid': uid,
@@ -158,12 +165,18 @@ class Db {
 
   // ───────────── संपर्क (कॉल / WhatsApp) ─────────────
 
-  /// नंबर सिर्फ़ बटन दबाने पर लाया जाता है, स्क्रीन पर नहीं दिखता।
+  /// नंबर बटन दबाने पर लाया जाता है। नया खाता: कॉल और WhatsApp के नंबर अलग हो सकते हैं।
   /// ब्लॉक होने पर Firestore rules खुद मना कर देंगे → null.
-  Future<String?> getPhone(String otherUid) async {
+  Future<String?> getPhone(String otherUid, {bool whatsapp = false}) async {
     try {
       final s = await userRef(otherUid).collection('private').doc('contact').get();
-      final p = s.data()?['phone'] as String?;
+      final d = s.data();
+      String? p;
+      if (d?['contactSet'] == true) {
+        p = (whatsapp ? d?['waNumber'] : d?['callNumber']) as String?;
+      } else {
+        p = d?['phone'] as String?;
+      }
       if (p == null || p.isEmpty) return null;
       // रेटिंग के लिए याद रखो कि मैंने इन्हें संपर्क किया
       await userRef(otherUid).collection('callers').doc(uid).set({
@@ -173,6 +186,78 @@ class Db {
     } on FirebaseException {
       return null;
     }
+  }
+
+  Future<String?> getEmail(String otherUid) async {
+    try {
+      final s = await userRef(otherUid).collection('private').doc('contact').get();
+      final e = s.data()?['email'] as String?;
+      return (e == null || e.isEmpty) ? null : e;
+    } on FirebaseException {
+      return null;
+    }
+  }
+
+  /// मेरे अपने संपर्क (सेटिंग स्क्रीन के लिए)
+  Future<Map<String, dynamic>> getMyContact() async {
+    try {
+      final s = await userRef(uid).collection('private').doc('contact').get();
+      return s.data() ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// नंबर का सही रूप: +91XXXXXXXXXX, गलत हो तो ''
+  static String normNumber(String raw) {
+    var d = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (d.length == 12 && d.startsWith('91')) d = d.substring(2);
+    if (d.length == 11 && d.startsWith('0')) d = d.substring(1);
+    return d.length == 10 ? '+91$d' : '';
+  }
+
+  /// mask: 'full' पूरा, 'front' आगे के 6 अंक छुपे, 'back' पीछे के 6 अंक छुपे
+  static String maskNumber(String n, String mask) {
+    if (n.length != 13) return n;
+    final d = n.substring(3);
+    if (mask == 'front') return '+91 XXXXXX${d.substring(6)}';
+    if (mask == 'back') return '+91 ${d.substring(0, 4)}XXXXXX';
+    return '+91 $d';
+  }
+
+  Future<void> saveContact({
+    required String call,
+    required String callMask,
+    required String wa,
+    required String waMask,
+    required String email,
+  }) async {
+    final c = normNumber(call), w = normNumber(wa), e = email.trim();
+    final batch = _fs.batch();
+    batch.set(
+        userRef(uid).collection('private').doc('contact'),
+        {
+          'phone': myPhone,
+          'contactSet': true,
+          'callNumber': c,
+          'callMask': callMask,
+          'waNumber': w,
+          'waMask': waMask,
+          'email': e,
+        },
+        SetOptions(merge: true));
+    batch.set(
+        userRef(uid),
+        {
+          'contactSet': true,
+          'hasCall': c.isNotEmpty,
+          'callShown': c.isEmpty ? '' : maskNumber(c, callMask),
+          'hasWa': w.isNotEmpty,
+          'waShown': w.isEmpty ? '' : maskNumber(w, waMask),
+          'hasEmail': e.isNotEmpty,
+        },
+        SetOptions(merge: true));
+    await batch.commit();
   }
 
   Future<bool> haveContacted(String otherUid) async {
@@ -605,10 +690,92 @@ class Db {
     return Place(id, name.trim());
   }
 
+  // ───────────── चैट ─────────────
+
+  CollectionReference<Map<String, dynamic>> get chats => _fs.collection('chats');
+
+  String chatId(String a, String b) => a.compareTo(b) < 0 ? '${a}_$b' : '${b}_$a';
+
+  Stream<List<ChatInfo>> myChats() => chats.where('users', arrayContains: uid).snapshots().map((q) {
+        final l = q.docs.map(ChatInfo.fromDoc).toList();
+        l.sort((a, b) => (b.lastAt ?? DateTime(2100)).compareTo(a.lastAt ?? DateTime(2100)));
+        return l;
+      });
+
+  Stream<List<ChatMessage>> chatMessages(String otherUid) => chats
+      .doc(chatId(uid, otherUid))
+      .collection('messages')
+      .orderBy('at', descending: true)
+      .limit(200)
+      .snapshots()
+      .map((q) => q.docs.map(ChatMessage.fromDoc).toList());
+
+  Future<void> sendMessage(String otherUid, String text) async {
+    final t = text.trim();
+    if (t.isEmpty) return;
+    final ref = chats.doc(chatId(uid, otherUid));
+    final batch = _fs.batch();
+    batch.set(
+        ref,
+        {
+          'users': [uid, otherUid],
+          'last': t.length > 80 ? t.substring(0, 80) : t,
+          'lastAt': FieldValue.serverTimestamp(),
+          'lastBy': uid,
+          'unread': {otherUid: FieldValue.increment(1)},
+        },
+        SetOptions(merge: true));
+    batch.set(ref.collection('messages').doc(), {
+      'from': uid,
+      'text': t,
+      'at': FieldValue.serverTimestamp(),
+    });
+    await batch.commit();
+  }
+
+  Future<void> markChatRead(String otherUid) async {
+    try {
+      await chats.doc(chatId(uid, otherUid)).update({'unread.$uid': 0});
+    } catch (_) {
+      // चैट अभी बनी नहीं – कुछ करना नहीं
+    }
+  }
+
+  // ───────────── पोस्ट पर लाइक ─────────────
+
+  Stream<bool> watchLiked(String jobId) =>
+      jobs.doc(jobId).collection('likes').doc(uid).snapshots().map((s) => s.exists);
+
+  Future<void> setLike(String jobId, bool on) async {
+    final l = jobs.doc(jobId).collection('likes').doc(uid);
+    final batch = _fs.batch();
+    if (on) {
+      batch.set(l, {'at': FieldValue.serverTimestamp()});
+    } else {
+      batch.delete(l);
+    }
+    batch.update(jobs.doc(jobId), {'likeCount': FieldValue.increment(on ? 1 : -1)});
+    await batch.commit();
+  }
+
   // ───────────── अकाउंट डिलीट ─────────────
 
   Future<void> deleteMyData() async {
     final me = userRef(uid);
+    // चैट में मेरे भेजे संदेश मिटाओ
+    try {
+      final cs = await chats.where('users', arrayContains: uid).get();
+      for (final c in cs.docs) {
+        final ms = await c.reference.collection('messages').where('from', isEqualTo: uid).get();
+        for (var i = 0; i < ms.docs.length; i += 400) {
+          final b = _fs.batch();
+          for (final m in ms.docs.skip(i).take(400)) {
+            b.delete(m.reference);
+          }
+          await b.commit();
+        }
+      }
+    } catch (_) {}
     for (final sub in ['photos', 'following', 'blocked', 'callers', 'reviews', 'private', 'reportedBy']) {
       while (true) {
         final q = await me.collection(sub).limit(300).get();

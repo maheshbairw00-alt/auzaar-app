@@ -125,10 +125,54 @@ service cloud.firestore {
         && request.resource.data.status == 'open'
         && request.resource.data.get('images', []).size() <= 3
         && request.resource.data.get('kind', 'hire') in ['hire', 'available'];
-      allow update: if signedIn() && resource.data.ownerUid == me()
-        && request.resource.data.ownerUid == me()
-        && request.resource.data.get('images', []).size() <= 3;
+      allow update: if signedIn() && (
+        (resource.data.ownerUid == me()
+          && request.resource.data.ownerUid == me()
+          && request.resource.data.get('images', []).size() <= 3)
+        // लाइक: सिर्फ़ गिनती ±1, और likes में मेरा दस्तावेज़ उसी हिसाब से बने / हटे
+        || (changedOnly(['likeCount'])
+          && ((request.resource.data.get('likeCount', 0) - resource.data.get('likeCount', 0) == 1
+                && !exists(/databases/$(database)/documents/jobs/$(id)/likes/$(me()))
+                && existsAfter(/databases/$(database)/documents/jobs/$(id)/likes/$(me())))
+              || (request.resource.data.get('likeCount', 0) - resource.data.get('likeCount', 0) == -1
+                && exists(/databases/$(database)/documents/jobs/$(id)/likes/$(me()))
+                && !existsAfter(/databases/$(database)/documents/jobs/$(id)/likes/$(me())))))
+      );
       allow delete: if signedIn() && (resource.data.ownerUid == me() || isAdmin());
+
+      match /likes/{u} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn() && me() == u;
+      }
+    }
+
+    // चैट: सिर्फ़ दो लोग (users में दोनों की uid)। chatId = छोटी_बड़ी uid
+    function chatUsers(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data.users;
+    }
+    function chatUsersAfter(chatId) {
+      return getAfter(/databases/$(database)/documents/chats/$(chatId)).data.users;
+    }
+    match /chats/{chatId} {
+      allow read: if signedIn() && me() in resource.data.users;
+      allow create: if signedIn() && notBanned()
+        && request.resource.data.users.size() == 2
+        && me() in request.resource.data.users
+        && chatId.matches('.*' + me() + '.*');
+      allow update: if signedIn() && me() in resource.data.users
+        && request.resource.data.users == resource.data.users;
+
+      match /messages/{mid} {
+        allow read: if signedIn() && me() in chatUsers(chatId);
+        allow create: if signedIn() && notBanned()
+          && me() in chatUsersAfter(chatId)
+          && request.resource.data.from == me()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && !blockedBy(chatUsersAfter(chatId).removeAll([me()])[0]);
+        allow delete: if signedIn() && resource.data.from == me();
+      }
     }
 
     match /activities/{id} {

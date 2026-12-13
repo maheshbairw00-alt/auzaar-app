@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/categories.dart';
 import '../models/models.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
 import '../widgets/location_picker.dart';
+import 'chat_screen.dart';
 import 'search_tab.dart';
 import 'worker_profile_screen.dart';
 
@@ -290,6 +292,7 @@ class JobCard extends StatelessWidget {
                         await confirm(context, 'पोस्ट हटाएँ?', 'ये पोस्ट हमेशा के लिए हट जाएगी।',
                             yes: 'हटाएँ', color: kRed)) {
                       await Db.i.deleteJob(job.id);
+                      jobsTick.value++;
                     }
                   },
                   itemBuilder: (_) => const [PopupMenuItem(value: 'del', child: Text('हटाएँ'))],
@@ -337,15 +340,9 @@ class JobCard extends StatelessWidget {
               if (job.date.isNotEmpty) Chip2('📅 ${job.date}', bg: soft, fg: kDark),
             ]),
             const SizedBox(height: 10),
-            if (mine) ..._ownerActions(context) else if (job.isOpen) ...[
-              ContactButtons(
-                otherUid: job.ownerUid,
-                height: 46,
-                message: avail
-                    ? 'नमस्ते ${job.ownerName} जी, औज़ार ऐप पर आपकी पोस्ट देखी: "${job.title}"। मेरे पास आपके लिए काम है।'
-                    : 'नमस्ते ${job.ownerName} जी, औज़ार ऐप पर आपका काम देखा: "${job.title}"। मैं ये काम कर सकता हूँ।',
-              ),
-            ] else
+            _PostActions(job: job, me: me, owner: owner, mine: mine),
+            if (mine) ...[const SizedBox(height: 6), ..._ownerActions(context)] else if (!job.isOpen) ...[
+              const SizedBox(height: 8),
               Container(
                 width: double.infinity,
                 alignment: Alignment.center,
@@ -353,6 +350,7 @@ class JobCard extends StatelessWidget {
                 decoration: BoxDecoration(color: const Color(0xFFF1F1F1), borderRadius: BorderRadius.circular(12)),
                 child: const Text('अब आवेदन बंद है', style: TextStyle(color: Colors.black54)),
               ),
+            ],
           ]),
         ),
       ]),
@@ -377,15 +375,20 @@ class JobCard extends StatelessWidget {
           onPressed: () => _complete(context),
         ),
         if (job.isStale)
-          TextButton(onPressed: () => Db.i.reopenJob(job.id), child: const Text('अभी भी चालू है – फिर से दिखाएँ')),
+          TextButton(onPressed: _reopen, child: const Text('अभी भी चालू है – फिर से दिखाएँ')),
       ];
     }
     return [
       OutlinedButton(
-        onPressed: () => Db.i.reopenJob(job.id),
+        onPressed: _reopen,
         child: const Text('फिर से चालू करें'),
       ),
     ];
+  }
+
+  Future<void> _reopen() async {
+    await Db.i.reopenJob(job.id);
+    jobsTick.value++;
   }
 
   Future<void> _complete(BuildContext context) async {
@@ -421,6 +424,7 @@ class JobCard extends StatelessWidget {
     );
     if (r == null) return;
     await Db.i.completeJob(job.id, r);
+    jobsTick.value++;
     if (context.mounted) toast(context, r == 'cancelled' ? 'पोस्ट बंद कर दी' : 'बहुत बढ़िया! पोस्ट पर "पूरा हुआ" दिखेगा');
   }
 
@@ -432,6 +436,124 @@ class JobCard extends StatelessWidget {
           child: InteractiveViewer(child: Base64Image(data)),
         ),
       );
+}
+
+/// पोस्ट के नीचे: लाइक, चैट, (नंबर जोड़ा हो तो) WhatsApp, शेयर
+class _PostActions extends StatefulWidget {
+  final JobPost job;
+  final AppUser me;
+  final AppUser? owner;
+  final bool mine;
+  const _PostActions({required this.job, required this.me, required this.owner, required this.mine});
+  @override
+  State<_PostActions> createState() => _PostActionsState();
+}
+
+class _PostActionsState extends State<_PostActions> {
+  late int count = widget.job.likeCount;
+  bool? liked;
+  bool busy = false;
+
+  @override
+  void didUpdateWidget(covariant _PostActions old) {
+    super.didUpdateWidget(old);
+    if (old.job.likeCount != widget.job.likeCount) count = widget.job.likeCount;
+  }
+
+  Future<void> _like(bool now) async {
+    if (busy) return;
+    busy = true;
+    setState(() {
+      liked = now;
+      count = count + (now ? 1 : -1);
+      if (count < 0) count = 0;
+    });
+    try {
+      await Db.i.setLike(widget.job.id, now);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          liked = !now;
+          count = count + (now ? -1 : 1);
+        });
+        toast(context, 'लाइक नहीं हो सका');
+      }
+    }
+    busy = false;
+  }
+
+  Future<void> _share() async {
+    final j = widget.job;
+    final text = '${j.isAvailableKind ? 'काम चाहिए' : 'कारीगर चाहिए'}: ${j.title}\n'
+        '${j.ownerName}, ${j.address.short}\n'
+        'औज़ार ऐप पर देखें: $kPlayLink';
+    await launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'),
+        mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final j = widget.job;
+    final avail = j.isAvailableKind;
+    final canTalk = !widget.mine && j.isOpen;
+    final canWa = canTalk && (widget.owner?.canWa ?? false);
+    return StreamBuilder<bool>(
+      stream: Db.i.watchLiked(j.id),
+      builder: (context, s) {
+        final isLiked = liked ?? (s.data ?? false);
+        return Row(children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => _like(!isLiked),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Row(children: [
+                Icon(isLiked ? Icons.favorite : Icons.favorite_border, color: isLiked ? kRed : Colors.black54),
+                const SizedBox(width: 4),
+                Text('$count', style: const TextStyle(fontSize: 15, color: Colors.black87)),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (canTalk)
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                onPressed: () => openChat(context, widget.me, j.ownerUid,
+                    draft: avail
+                        ? 'नमस्ते ${j.ownerName} जी, औज़ार ऐप पर आपकी पोस्ट देखी: "${j.title}"। मेरे पास आपके लिए काम है।'
+                        : 'नमस्ते ${j.ownerName} जी, औज़ार ऐप पर आपका काम देखा: "${j.title}"। मैं ये काम कर सकता हूँ।'),
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('चैट करें'),
+              ),
+            )
+          else
+            const Spacer(),
+          if (canWa) ...[
+            const SizedBox(width: 6),
+            IconButton.outlined(
+              tooltip: 'WhatsApp',
+              style: IconButton.styleFrom(
+                  minimumSize: const Size(44, 44), side: const BorderSide(color: Color(0xFF25D366), width: 2)),
+              onPressed: () => contactUser(context, j.ownerUid,
+                  whatsapp: true,
+                  message: avail
+                      ? 'नमस्ते ${j.ownerName} जी, औज़ार ऐप पर आपकी पोस्ट देखी: "${j.title}"। मेरे पास आपके लिए काम है।'
+                      : 'नमस्ते ${j.ownerName} जी, औज़ार ऐप पर आपका काम देखा: "${j.title}"। मैं ये काम कर सकता हूँ।'),
+              icon: const Icon(Icons.phone_in_talk_outlined, color: Color(0xFF128C3E)),
+            ),
+          ],
+          const SizedBox(width: 6),
+          IconButton.outlined(
+            tooltip: 'शेयर',
+            style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: _share,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ]);
+      },
+    );
+  }
 }
 
 int _words(String s) => s.trim().isEmpty ? 0 : s.trim().split(RegExp(r'\s+')).length;

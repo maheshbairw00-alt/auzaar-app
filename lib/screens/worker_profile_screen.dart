@@ -5,6 +5,7 @@ import '../data/categories.dart';
 import '../models/models.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
+import 'chat_screen.dart';
 
 const kPlayLink = 'https://play.google.com/store/apps/details?id=com.auzaar.app';
 
@@ -142,14 +143,21 @@ class _ProfileBody extends StatelessWidget {
             if (!isSelf) ...[
               ContactButtons(
                 otherUid: u.uid,
+                user: u,
+                onChat: () => openChat(context, me, u.uid),
                 message: 'नमस्ते ${u.name} जी, औज़ार ऐप से आपका नंबर मिला। काम के बारे में बात करनी है।',
               ),
+              _ContactInfo(u: u),
               const SizedBox(height: 12),
               const WarningBox(),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Text('🔒 नंबर छिपा है – कॉल बटन से सीधे बात करें',
-                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black45)),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                    (u.canCall || u.canWa)
+                        ? '🔒 पूरा नंबर तभी खुलता है जब आप कॉल या WhatsApp दबाते हैं'
+                        : '🔒 इन्होंने नंबर नहीं जोड़ा – चैट से बात करें',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12, color: Colors.black45)),
               ),
             ],
             if (u.isWorker) ...[
@@ -487,4 +495,50 @@ Future<void> showBlockDialog(BuildContext context, AppUser u) async {
       ),
     ),
   );
+}
+
+
+/// "संपर्क": जो नंबर/ईमेल उस आदमी ने जोड़े हैं (नंबर आधा छुपा हो सकता है)
+class _ContactInfo extends StatelessWidget {
+  final AppUser u;
+  const _ContactInfo({required this.u});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[
+      if (u.contactSet && u.hasCall && u.callShown.isNotEmpty)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.call, color: kGreen),
+          title: const Text('कॉल'),
+          subtitle: Text(u.callShown),
+          trailing: TextButton(
+              onPressed: () => contactUser(context, u.uid, whatsapp: false), child: const Text('कॉल करें')),
+        ),
+      if (u.contactSet && u.hasWa && u.waShown.isNotEmpty)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.chat, color: Color(0xFF128C3E)),
+          title: const Text('WhatsApp'),
+          subtitle: Text(u.waShown),
+          trailing: TextButton(
+              onPressed: () => contactUser(context, u.uid, whatsapp: true), child: const Text('खोलें')),
+        ),
+      if (u.canMail)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.mail_outline, color: kGreen),
+          title: const Text('बिज़नेस ईमेल'),
+          trailing: TextButton(onPressed: () => emailUser(context, u.uid), child: const Text('ईमेल भेजें')),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionTitle('संपर्क'),
+      Container(
+        decoration: BoxDecoration(color: kSoft, borderRadius: BorderRadius.circular(14)),
+        child: Column(children: rows),
+      ),
+    ]);
+  }
 }

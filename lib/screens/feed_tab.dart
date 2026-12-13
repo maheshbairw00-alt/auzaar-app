@@ -4,6 +4,7 @@ import '../data/categories.dart';
 import '../models/models.dart';
 import '../services/db.dart';
 import '../widgets/common.dart';
+import 'chat_screen.dart';
 import 'worker_profile_screen.dart';
 
 /// "मेरे लोग": फ़ॉलो किए लोगों की ख़बरें – कौन खाली हुआ, नया काम, नई फ़ोटो
@@ -121,7 +122,8 @@ class _FeedTabState extends State<FeedTab> {
               trailing: u.isWorker ? StatusChip(u.available) : null,
               onTap: () => _open(u.uid),
             ),
-            ContactButtons(otherUid: u.uid, height: 44),
+            ContactButtons(
+                otherUid: u.uid, user: u, onChat: () => openChat(context, widget.me, u.uid), height: 44),
           ]),
         ),
       );
@@ -171,7 +173,8 @@ class _FeedTabState extends State<FeedTab> {
         ),
         if (body != null) body,
         const SizedBox(height: 10),
-        ContactButtons(otherUid: a.uid, height: 44),
+        ContactButtons(
+            otherUid: a.uid, user: u, onChat: () => openChat(context, widget.me, a.uid), height: 44),
       ]),
     );
   }
