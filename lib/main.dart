@@ -16,6 +16,16 @@ import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // गड़बड़ होने पर ख़ाली धूसर डिब्बे की जगह कारण दिखे (जाँच के लिए)
+  ErrorWidget.builder = (d) => Container(
+        color: const Color(0xFFFFEBEE),
+        padding: const EdgeInsets.all(8),
+        child: Text('⚠ ${d.exceptionAsString()}',
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(fontSize: 11, color: Color(0xFFC62828))),
+      );
   if (DefaultFirebaseOptions.isConfigured) {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.android);
     startConfigListeners();
