@@ -175,6 +175,38 @@ service cloud.firestore {
       }
     }
 
+    // बाज़ार: पशु आदि की बिक्री
+    match /listings/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == me() && notBanned()
+        && request.resource.data.status == 'open'
+        && request.resource.data.price is int && request.resource.data.price > 0
+        && request.resource.data.get('images', []).size() <= 3;
+      allow update: if signedIn() && resource.data.ownerUid == me()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.get('images', []).size() <= 3;
+      allow delete: if signedIn() && (resource.data.ownerUid == me() || isAdmin());
+    }
+
+    // दुकानें: एक आदमी की एक दुकान (दस्तावेज़ का नाम = मालिक की uid)
+    match /shops/{shopUid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == shopUid && notBanned()
+        && request.resource.data.verified == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 50;
+      allow update: if signedIn() && (
+        (me() == shopUid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified']))
+        || (isAdmin() && changedOnly(['verified'])));
+      allow delete: if signedIn() && (me() == shopUid || isAdmin());
+
+      match /products/{pid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && me() == shopUid;
+      }
+    }
+
     match /activities/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == me() && notBanned();

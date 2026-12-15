@@ -8,9 +8,9 @@ import '../services/app_config.dart';
 import 'home_tab.dart';
 import 'jobs_tab.dart';
 import 'me_tab.dart';
-import 'shops_tab.dart';
+import 'bazaar_tab.dart';
 
-/// नीचे 5 टैब: होम · काम · चैट · दुकानें · प्रोफ़ाइल
+/// नीचे 5 टैब: होम · काम · चैट · बाज़ार · प्रोफ़ाइल
 class HomeShell extends StatefulWidget {
   final AppUser me;
   const HomeShell({super.key, required this.me});
@@ -38,7 +38,7 @@ class _HomeShellState extends State<HomeShell> {
               HomeTab(key: ValueKey('h$v'), me: me, openWork: () => go(1)),
               JobsTab(key: ValueKey('j$v'), me: me),
               ChatTab(me: me),
-              const ShopsTab(),
+              BazaarTab(me: me),
               MeTab(me: me),
             ]),
           );
@@ -109,7 +109,7 @@ const _items = [
   _NavItem('होम', Icons.home_outlined, Icons.home_rounded, Color(0xFF1E8E3E)),
   _NavItem('काम', Icons.handyman_outlined, Icons.handyman_rounded, Color(0xFFEF6C00)),
   _NavItem('चैट', Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, Color(0xFF1565C0)),
-  _NavItem('दुकानें', Icons.storefront_outlined, Icons.storefront_rounded, Color(0xFF8E24AA)),
+  _NavItem('बाज़ार', Icons.storefront_outlined, Icons.storefront_rounded, Color(0xFF8E24AA)),
   _NavItem('प्रोफ़ाइल', Icons.person_outline_rounded, Icons.person_rounded, Color(0xFFD81B60)),
 ];
 
